@@ -25,6 +25,10 @@ export default function App() {
   const [cart,setCart] = useState([]);
   const [wishlist,setWishlist] = useState([]);
   const [drawer,setDrawer] = useState(false);
+  const [checkoutOpen,setCheckoutOpen] = useState(false);
+  const [checkoutBusy,setCheckoutBusy] = useState(false);
+  const [checkoutMessage,setCheckoutMessage] = useState('');
+  const [checkout,setCheckout] = useState({name:'',email:'',phone:'',address:'',city:'',payment:'Cash on delivery'});
   const [page,setPage] = useState('shop');
   const [selectedProduct,setSelectedProduct] = useState(null);
   const [selectedSize,setSelectedSize] = useState('M');
@@ -45,6 +49,25 @@ export default function App() {
   const total = cart.reduce((n,p)=>n+p.price*p.qty,0);
   const add = (p,variant={}) => {const item={...p,...variant};const key=`${p.id}-${variant.size||'default'}-${variant.color||'default'}`;setCart(old=>{const found=old.find(x=>x.cartKey===key);return found?old.map(x=>x.cartKey===key?{...x,qty:x.qty+1}:x):[...old,{...item,cartKey:key,qty:1}]});setNotice('Added to your bag');setDrawer(true);};
   const toggleWish = id => setWishlist(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
+  async function placeOrder(e){
+    e.preventDefault();
+    if(!cart.length) return;
+    setCheckoutBusy(true); setCheckoutMessage('');
+    const items = cart.map(p=>({product_id:p.id,quantity:p.qty,size:p.size||null,color:p.color||null}));
+    const {data,error} = await supabase.rpc('place_guest_order',{
+      p_customer_name:checkout.name,
+      p_customer_email:checkout.email,
+      p_phone:checkout.phone,
+      p_shipping_address:{address:checkout.address,city:checkout.city},
+      p_items:items,
+      p_payment_method:checkout.payment
+    });
+    setCheckoutBusy(false);
+    if(error){setCheckoutMessage(error.message||'Order could not be placed. Please try again.');return;}
+    const order = Array.isArray(data)?data[0]:data;
+    setCheckoutMessage('Order placed successfully! Your order number is #'+order.order_number+'.');
+    setCart([]); setCheckoutOpen(false); setNotice('Your QORVÉLI order #'+order.order_number+' has been received.');
+  }
   const categories = ['All pieces','Outerwear','Shirts','Trousers','Dresses','Knitwear','Sets'];
 
   return <div className="site">
@@ -94,7 +117,7 @@ export default function App() {
     </>}
     <footer className="footer"><div className="footer-top"><div className="footer-brand"><div className="wordmark-static">QORVÉLI</div><p>STYLE WITHOUT LIMITS.</p></div><div><b>EXPLORE</b><a href="#collection">New arrivals</a><a href="#collection">Men</a><a href="#collection">Women</a></div><div><b>CLIENT CARE</b><a href="#footer">Shipping & returns</a><a href="#footer">Size guide</a><a href="#footer">Contact</a></div><div><b>FOLLOW THE JOURNEY</b><a href="#footer">Instagram ↗</a><a href="#footer">Pinterest ↗</a></div></div><div className="footer-bottom"><span>© 2026 QORVÉLI. ALL RIGHTS RESERVED.</span><span>MADE FOR YOUR OWN KIND OF STYLE.</span><button onClick={()=>setPage('admin')}>ADMIN PREVIEW</button></div></footer>
 
-    {drawer&&<div className="overlay" onClick={()=>setDrawer(false)}><aside className="cart-drawer" onClick={e=>e.stopPropagation()}><div className="drawer-head"><div><p className="eyebrow">YOUR SELECTION</p><h2>Your bag <i>({cartCount})</i></h2></div><button onClick={()=>setDrawer(false)}>✕</button></div>{notice&&<p className="notice">{notice}</p>}{cart.length===0?<div className="empty-bag"><p>Your bag is waiting for something considered.</p><button className="dark-button" onClick={()=>setDrawer(false)}>CONTINUE SHOPPING</button></div>:<><div className="cart-items">{cart.map(p=><div className="cart-item" key={p.id}><img src={p.image} alt={p.name}/><div><h3>{p.name}</h3><p>{money(p.price)}</p><div className="qty"><button onClick={()=>setCart(old=>old.map(x=>x.id===p.id?{...x,qty:Math.max(1,x.qty-1)}:x))}>−</button><span>{p.qty}</span><button onClick={()=>setCart(old=>old.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x))}>＋</button><button className="remove" onClick={()=>setCart(old=>old.filter(x=>x.id!==p.id))}>REMOVE</button></div></div></div>)}</div><div className="drawer-total"><div><span>SUBTOTAL</span><b>{money(total)}</b></div><small>Delivery and payment options are confirmed at checkout.</small><button className="dark-button" onClick={()=>setNotice('Checkout is a demo. Secure checkout and payment gateway are not connected yet.')}>PROCEED TO CHECKOUT ↗</button></div></>}</aside></div>}
+    {drawer&&<div className="overlay" onClick={()=>setDrawer(false)}><aside className="cart-drawer" onClick={e=>e.stopPropagation()}><div className="drawer-head"><div><p className="eyebrow">YOUR SELECTION</p><h2>Your bag <i>({cartCount})</i></h2></div><button onClick={()=>setDrawer(false)}>✕</button></div>{notice&&<p className="notice">{notice}</p>}{cart.length===0?<div className="empty-bag"><p>Your bag is waiting for something considered.</p><button className="dark-button" onClick={()=>setDrawer(false)}>CONTINUE SHOPPING</button></div>:<><div className="cart-items">{cart.map(p=><div className="cart-item" key={p.id}><img src={p.image} alt={p.name}/><div><h3>{p.name}</h3><p>{money(p.price)}</p><div className="qty"><button onClick={()=>setCart(old=>old.map(x=>x.id===p.id?{...x,qty:Math.max(1,x.qty-1)}:x))}>−</button><span>{p.qty}</span><button onClick={()=>setCart(old=>old.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x))}>＋</button><button className="remove" onClick={()=>setCart(old=>old.filter(x=>x.id!==p.id))}>REMOVE</button></div></div></div>)}</div><div className="drawer-total"><div><span>SUBTOTAL</span><b>{money(total)}</b></div>{!checkoutOpen ? <><small>Delivery fee: confirmed by store team after order.</small><button className="dark-button" onClick={()=>{setCheckoutOpen(true);setCheckoutMessage('')}}>PROCEED TO CHECKOUT ↗</button></> : <form className="checkout-form" onSubmit={placeOrder}><h3>Delivery details</h3><label>FULL NAME<input required value={checkout.name} onChange={e=>setCheckout({...checkout,name:e.target.value})}/></label><label>EMAIL ADDRESS<input type="email" required value={checkout.email} onChange={e=>setCheckout({...checkout,email:e.target.value})}/></label><label>PHONE NUMBER<input type="tel" required value={checkout.phone} onChange={e=>setCheckout({...checkout,phone:e.target.value})}/></label><label>DELIVERY ADDRESS<input required value={checkout.address} onChange={e=>setCheckout({...checkout,address:e.target.value})}/></label><label>CITY<input required value={checkout.city} onChange={e=>setCheckout({...checkout,city:e.target.value})}/></label><label>PAYMENT METHOD<select value={checkout.payment} onChange={e=>setCheckout({...checkout,payment:e.target.value})}><option>Cash on delivery</option><option>Bank transfer</option></select></label><button className="dark-button" disabled={checkoutBusy}>{checkoutBusy?'PLACING ORDER...':'PLACE ORDER · '+money(total)}</button><button type="button" className="checkout-back" onClick={()=>setCheckoutOpen(false)}>BACK TO BAG</button>{checkoutMessage&&<p role="status">{checkoutMessage}</p>}</form>}</div></>}</aside></div>}
     {notice&&!drawer&&<div className="toast">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
   </div>;
 }
