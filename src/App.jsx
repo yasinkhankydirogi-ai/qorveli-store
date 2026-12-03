@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import AdminPanel from './AdminPanel.jsx';
+import { supabase } from './supabase';
 
 const products = [
   {id:1,name:'The Atelier Blazer',category:'Men',type:'Outerwear',price:18900,tag:'BESTSELLER',tone:'sand',image:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85'},
@@ -14,6 +15,8 @@ const products = [
 const money = n => 'Rs. ' + n.toLocaleString('en-PK');
 
 export default function App() {
+  const [catalogue,setCatalogue] = useState(products);
+  useEffect(() => { let live=true; if(!import.meta.env.VITE_SUPABASE_URL) return; (async()=>{ const {data,error}=await supabase.from('products').select('*,product_images(storage_path,sort_order),product_variants(size,color,stock)').eq('status','active').order('created_at',{ascending:false}); if(!live||error||!data?.length)return; const mapped=data.map(p=>({...p,id:p.id,category:p.gender==='Men'?'Men':p.gender==='Women'?'Women':'All',type:'Clothing',tag:p.featured?'FEATURED':'',tone:'cream',image:p.product_images?.[0]?.storage_path ? supabase.storage.from('qorveli-products').getPublicUrl(p.product_images[0].storage_path).data.publicUrl : 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85'})); setCatalogue(mapped); })(); return ()=>{live=false}; },[]);
   const [gender,setGender] = useState('All');
   const [category,setCategory] = useState('All pieces');
   const [edit,setEdit] = useState('All edits');
@@ -33,11 +36,11 @@ export default function App() {
   const [studioColor,setStudioColor] = useState('#b8a78e');
 
   const shown = useMemo(() => {
-    let list = products.filter(p => (gender==='All' || p.category===gender) && (category==='All pieces' || p.type===category) && (edit==='All edits' || (edit==='New arrivals' && p.tag==='NEW ARRIVAL') || (edit==='Best sellers' && p.tag==='BESTSELLER') || (edit==='Special offers' && p.tag==='SPECIAL OFFER')) && (p.name.toLowerCase().includes(query.toLowerCase())));
+    let list = catalogue.filter(p => (gender==='All' || p.category===gender) && (category==='All pieces' || p.type===category) && (edit==='All edits' || (edit==='New arrivals' && p.tag==='NEW ARRIVAL') || (edit==='Best sellers' && p.tag==='BESTSELLER') || (edit==='Special offers' && p.tag==='SPECIAL OFFER')) && (p.name.toLowerCase().includes(query.toLowerCase())));
     if(sort==='low') list=[...list].sort((a,b)=>a.price-b.price);
     if(sort==='high') list=[...list].sort((a,b)=>b.price-a.price);
     return list;
-  },[gender,category,edit,query,sort]);
+  },[catalogue,gender,category,edit,query,sort]);
   const cartCount = cart.reduce((n,p)=>n+p.qty,0);
   const total = cart.reduce((n,p)=>n+p.price*p.qty,0);
   const add = (p,variant={}) => {const item={...p,...variant};const key=`${p.id}-${variant.size||'default'}-${variant.color||'default'}`;setCart(old=>{const found=old.find(x=>x.cartKey===key);return found?old.map(x=>x.cartKey===key?{...x,qty:x.qty+1}:x):[...old,{...item,cartKey:key,qty:1}]});setNotice('Added to your bag');setDrawer(true);};
@@ -83,7 +86,7 @@ export default function App() {
         <div className="edit-filters">{['All edits','New arrivals','Best sellers','Special offers'].map(x=><button className={edit===x?'selected':''} key={x} onClick={()=>setEdit(x)}>{x.toUpperCase()}</button>)}</div><div className="category-row">{categories.map(c=><button className={category===c?'selected':''} key={c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
         <div className="product-grid">{shown.map(p=><article className="product" key={p.id}><div className="product-image"><button className="product-open" onClick={()=>{setSelectedProduct(p);setSelectedSize('M');setSelectedColor('Black');setPage('product')}} aria-label={'View '+p.name}><img src={p.image} alt={p.name} loading="lazy"/></button>{p.tag&&<span className="product-tag">{p.tag}</span>}<button className={wishlist.includes(p.id)?'wish active':'wish'} onClick={()=>toggleWish(p.id)} aria-label="Toggle wishlist">{wishlist.includes(p.id)?'♥':'♡'}</button><button className="quick-add" onClick={()=>add(p)}>ADD TO BAG <span>＋</span></button></div><div className="product-meta"><div><button className="product-name" onClick={()=>{setSelectedProduct(p);setSelectedSize('M');setSelectedColor('Black');setPage('product')}}>{p.name}</button><p>{p.category} · {p.type}</p></div><strong>{money(p.price)}</strong></div><button className="view-details" onClick={()=>{setSelectedProduct(p);setSelectedSize('M');setSelectedColor('Black');setPage('product')}}>VIEW PRODUCT DETAILS ↗</button></article>)}</div>
         {shown.length===0&&<div className="empty">No pieces found. Try another search.</div>}
-        <div className="center-action"><span>SHOWING {shown.length} OF {products.length} PIECES</span><button className="outline-button" onClick={()=>{setGender('All');setCategory('All pieces');setEdit('All edits');setQuery('')}}>VIEW ALL PIECES ↗</button></div>
+        <div className="center-action"><span>SHOWING {shown.length} OF {catalogue.length} PIECES</span><button className="outline-button" onClick={()=>{setGender('All');setCategory('All pieces');setEdit('All edits');setQuery('')}}>VIEW ALL PIECES ↗</button></div>
       </section>
       <section className="campaign" id="story"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1800&q=90" alt="Qorveli seasonal editorial"/><div className="campaign-copy"><p className="eyebrow light">A POINT OF VIEW</p><h2>Wear what<br/><i>moves you.</i></h2><p>Personal style is never about more.<br/>It is about knowing what matters.</p><button className="light-button" onClick={()=>{setGender('All');document.getElementById('collection').scrollIntoView({behavior:'smooth'})}}>EXPLORE THE EDIT ↗</button></div></section>
       <section className="values"><div><span>01 /</span><h3>Thoughtful<br/>design</h3><p>Clean lines. Considered details. Nothing without purpose.</p></div><div><span>02 /</span><h3>Everyday<br/>confidence</h3><p>Pieces that work with your life, not against it.</p></div><div><span>03 /</span><h3>Beyond<br/>the moment</h3><p>A modern wardrobe built around lasting style.</p></div></section>
