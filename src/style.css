@@ -566,3 +566,26 @@ body{background:#050506;color:#e1e4e2}
  .footer-brand{grid-column:1/-1}
  .footer-bottom{font-size:6px;flex-wrap:wrap}
 }
+
+
+/* QORVÉLI / Dresscode-inspired opening experience */
+.announcement{background:#e8e7e3;color:#514d49;border-bottom:1px solid #d7d5d0}
+.announcement span{color:#9b796b}
+.header{background:#e8e7e3;color:#171614;border-bottom:1px solid #d2d0ca}
+.nav button,.nav a,.header-actions button{color:#252320}
+.wordmark{color:#171614}
+.wordmark span{color:#817c75}
+.menu-button{color:#171614}
+.dresscode-hero{position:relative;height:clamp(600px,67vw,850px);min-height:600px;margin:0;background:#e8e7e3;color:#171614;overflow:hidden;padding:34px 4.2% 48px}
+.dresscode-hero>img{position:absolute;left:4.2%;top:34px;width:91.6%;height:calc(100% - 82px);object-fit:cover;object-position:center 42%;border-radius:7px;filter:saturate(.72) contrast(1.02)}
+.dresscode-hero .hero-shade{display:block;position:absolute;left:4.2%;top:34px;width:91.6%;height:calc(100% - 82px);border-radius:7px;background:linear-gradient(90deg,rgba(20,18,17,.43),rgba(20,18,17,.04) 72%),linear-gradient(0deg,rgba(10,9,8,.32),transparent 36%)}
+.dresscode-hero .hero-copy{left:9%;top:50%;width:58%;max-width:760px;transform:translateY(-50%);color:#fff;z-index:2}
+.dresscode-hero .hero-copy .eyebrow.light{color:#eee9e3}
+.dresscode-hero h1{font:800 clamp(76px,11.2vw,156px)/.82 'DM Sans',sans-serif;letter-spacing:-.095em;text-transform:uppercase;margin:25px 0 23px;color:#fff}
+.dresscode-hero h1 i{font-style:normal;color:#e5d8ce}
+.dresscode-hero .hero-copy>p:not(.eyebrow){color:#f1eeeb;font-size:12px;line-height:1.9}
+.dresscode-hero .light-button{background:#e9e5df;color:#171614;border:1px solid #e9e5df;height:48px;font-size:8px;letter-spacing:1.6px;margin-top:25px}
+.dresscode-hero .light-button:hover{background:transparent;color:#fff;border-color:#fff}
+.dresscode-hero .hero-index{right:6%;bottom:65px;color:#fff;z-index:3}
+@media(max-width:900px){.dresscode-hero{height:690px;min-height:0;padding:25px 3% 35px}.dresscode-hero>img,.dresscode-hero .hero-shade{left:3%;top:25px;width:94%;height:calc(100% - 60px)}.dresscode-hero .hero-copy{left:8%;width:75%}.dresscode-hero h1{font-size:clamp(72px,12vw,112px)}}
+@media(max-width:620px){.announcement{background:#e8e7e3;color:#514d49}.header{background:#e8e7e3}.nav{background:#f1efeb}.nav button,.nav a,.header-actions button,.menu-button{color:#171614}.wordmark{color:#171614}.dresscode-hero{height:690px;min-height:0;padding:20px 0 25px;display:block}.dresscode-hero>img{left:4%;top:20px;width:92%;height:calc(100% - 45px);max-height:none;position:absolute;object-fit:cover;object-position:54% center}.dresscode-hero .hero-shade{left:4%;top:20px;width:92%;height:calc(100% - 45px)}.dresscode-hero .hero-copy{position:absolute;left:9%;top:45%;transform:translateY(-50%);width:82%;padding:0}.dresscode-hero h1{font-size:clamp(62px,15vw,90px);line-height:.84;letter-spacing:-.09em}.dresscode-hero .hero-copy>p:not(.eyebrow){font-size:10px}.dresscode-hero .light-button{height:44px;margin-top:15px}.dresscode-hero .hero-index{bottom:42px;right:8%;font-size:7px}}
