@@ -143,3 +143,32 @@
 .checkout-back{display:block;width:100%;border:0;background:none;color:#777166;font-size:8px;letter-spacing:1.2px;padding:15px 0 3px}
 .checkout-form [role="status"]{font-size:10px;line-height:1.6;color:#75684f;background:#e8e3d8;padding:10px;margin:12px 0 0}
 @media(max-width:620px){.checkout-form{padding:20px 15px 15px}.checkout-title h3{font-size:25px}.checkout-fields{gap:13px 9px}.checkout-fields input{height:42px;padding:0 9px;font-size:10px}.payment-option{padding:10px}.checkout-submit{font-size:8px}}
+
+/* QORVELI minimal line-style checkout and payment dialog */
+.checkout-form{background:#f6f5f1;border:0;border-top:1px solid #d9d5cb;padding:22px 0 10px}
+.checkout-title{margin-bottom:24px}
+.checkout-fields{display:flex;flex-direction:column;gap:17px}
+.checkout-fields label{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:10px;font-size:9px;letter-spacing:1px;color:#25241f}
+.checkout-fields input{height:35px;border:0;border-bottom:1px solid #aaa69c;background:transparent;padding:0 3px;font-size:11px;outline:none;border-radius:0}
+.checkout-fields input:focus{border-bottom:1px solid #171714;background:transparent}
+.checkout-fields input::placeholder{color:#c1bdb4;letter-spacing:1px}
+.checkout-fields .checkout-full{grid-column:auto}
+.payment-heading{margin-top:26px}
+.payment-options{grid-template-columns:1fr 1fr;gap:8px}
+.payment-option{min-height:57px;padding:9px;background:#f2f0ea}
+.payment-icon{width:29px;height:29px;font:600 12px 'DM Sans',sans-serif}
+.payment-option b{font-size:9px}
+.payment-option small{font-size:7px}
+.payment-modal-backdrop{position:fixed;inset:0;z-index:50;background:#10100ecc;display:grid;place-items:center;padding:20px}
+.payment-modal{position:relative;width:min(440px,100%);background:#f6f5f1;padding:35px 30px 27px;box-shadow:0 20px 70px #0005}
+.payment-modal-close{position:absolute;right:17px;top:13px;border:0;background:none;font-size:24px;color:#34332d}
+.payment-modal h2{font:34px/1.1 'Playfair Display',serif;margin:10px 0 22px}
+.payment-modal h2 i{font-weight:400}
+.payment-modal-method{font-size:11px;color:#77736b;border-bottom:1px solid #ddd9d0;padding-bottom:15px}
+.payment-modal-method b{color:#222}
+.payment-modal-copy,.payment-not-ready p{font-size:11px;line-height:1.8;color:#77736b}
+.payment-not-ready{background:#ebe7dd;padding:15px;margin:18px 0}
+.payment-not-ready>b{font-size:12px;color:#6e5635}
+.payment-not-ready p{margin-bottom:0}
+.payment-modal-foot{display:block;font-size:8px;line-height:1.7;color:#8a857a;margin-top:17px}
+@media(max-width:620px){.checkout-fields label{grid-template-columns:95px minmax(0,1fr);font-size:8px}.checkout-fields input{font-size:10px}.payment-options{grid-template-columns:1fr}.payment-modal{padding:30px 22px 23px}}
