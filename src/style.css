@@ -110,3 +110,36 @@
 .studio-library{margin-top:10px;min-height:350px}.library-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.library-grid button{background:#252720;border:1px solid #393b31;padding:10px;text-align:left;color:#eeeae1}.library-grid .fabric-swatch{height:90px;margin-bottom:12px}.library-grid b,.library-grid small{display:block;font-size:10px}.library-grid small{font-size:7px;letter-spacing:1px;color:#a8d96b;margin-top:8px}.quote-row{display:flex;justify-content:space-between;gap:15px;padding:20px 0;border-bottom:1px solid #37382f;font-size:11px}.quote-row small{display:block;color:#898b7d;margin-top:7px;font-size:9px}.quote-row>b{font-size:9px;color:#c0e980}.studio-note{font-size:9px;line-height:1.8;color:#929384;margin-top:24px}.studio-upload{border:1px dashed #555747;padding:50px 20px;text-align:center;display:flex;align-items:center;flex-direction:column}.studio-upload>span{font-size:30px;color:#c0ed79}.studio-upload b{font:22px 'Playfair Display',serif;margin:12px}.studio-upload p{font-size:10px;color:#a3a596;max-width:350px;line-height:1.8}.studio-upload button{background:#b8ed62;color:#171910;border:0;padding:13px 18px;font-size:8px;letter-spacing:1px;margin-top:10px}.studio-footer{display:flex;justify-content:space-between;gap:15px;margin-top:28px;padding-top:17px;border-top:1px solid #34352d;color:#77796d;font-size:7px;letter-spacing:1.2px}.studio-footer button{background:none;border:0;color:#c0ed79;font-size:8px;letter-spacing:1px}
 @media(max-width:850px){.studio-shell{grid-template-columns:1fr}.studio-sidebar{display:block;padding:15px 20px}.studio-back{margin:0 20px 0 0}.studio-brand{display:inline-block;font-size:18px}.studio-sidebar>p,.studio-sidebar-foot{display:none}.studio-sidebar>button:not(.studio-back){display:inline-block;margin:8px 3px;padding:10px}.studio-content{padding:24px 18px}.studio-intro{padding:25px;grid-template-columns:1fr 1fr}.studio-intro h2{font-size:35px}}
 @media(max-width:560px){.studio-header h1{font-size:28px}.studio-status{font-size:7px;padding:8px}.studio-intro{grid-template-columns:1fr;padding:24px;gap:0}.studio-intro h2{font-size:38px}.studio-visual{height:230px}.studio-workgrid{grid-template-columns:1fr}.production-steps{grid-template-columns:repeat(2,1fr);gap:20px}.library-grid{grid-template-columns:repeat(2,1fr)}.studio-sidebar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.studio-brand{font-size:16px}.studio-back{width:100%;margin-bottom:5px}.studio-sidebar>button:not(.studio-back){font-size:8px;padding:9px 7px}.studio-footer{font-size:6px}}
+
+
+/* QORVELI premium checkout */
+.checkout-form{margin-top:26px;padding:24px 20px 18px;background:#eeece5;border:1px solid #e1ddd3}
+.checkout-title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:23px}
+.checkout-title .eyebrow{margin:0 0 7px;font-size:8px}
+.checkout-title h3{font:27px/1.1 'Playfair Display',serif;margin:0;color:#171714}
+.checkout-title h3 i{font-weight:400}
+.checkout-title>span,.payment-heading>span{font-size:8px;letter-spacing:1.3px;color:#978a75}
+.checkout-fields{display:grid;grid-template-columns:1fr 1fr;gap:15px 12px}
+.checkout-fields label{display:flex;flex-direction:column;gap:8px;font-size:8px;letter-spacing:1.05px;color:#625e55;font-weight:600}
+.checkout-fields .checkout-full{grid-column:1/-1}
+.checkout-fields input{width:100%;height:43px;border:1px solid #d9d5cb;background:#f8f7f3;padding:0 12px;font-size:11px;letter-spacing:0;color:#222;outline:none;transition:border-color .2s,background .2s}
+.checkout-fields input:focus{border-color:#8c806c;background:#fff}
+.checkout-fields input::placeholder{color:#aaa59b}
+.payment-heading{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d8d4ca;margin-top:23px;padding-top:18px}
+.payment-heading>span{color:#282720;font-weight:600}
+.payment-heading small{font-size:7px;letter-spacing:1px;color:#999286}
+.payment-options{display:grid;gap:9px;margin-top:13px}
+.payment-option{display:flex;align-items:center;gap:11px;text-align:left;width:100%;padding:12px;background:#f8f7f3;border:1px solid #dcd8cf;color:#24231f;transition:border-color .2s,background .2s}
+.payment-option.chosen{border-color:#8e8068;background:#f4f0e7}
+.payment-icon{width:31px;height:31px;display:grid;place-items:center;background:#e9e5dc;font:17px 'Playfair Display',serif;color:#766a55}
+.payment-option>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
+.payment-option b{font-size:10px;font-weight:600}
+.payment-option small{font-size:8px;color:#89847a}
+.payment-option>i{font-style:normal;color:#88795f;font-size:14px}
+.checkout-order-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d8d4ca;margin-top:20px;padding-top:16px;font-size:9px;letter-spacing:1px}
+.checkout-order-total b{font-size:15px;letter-spacing:0}
+.checkout-submit{height:51px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;margin-top:15px}
+.checkout-submit span{font-size:15px}
+.checkout-back{display:block;width:100%;border:0;background:none;color:#777166;font-size:8px;letter-spacing:1.2px;padding:15px 0 3px}
+.checkout-form [role="status"]{font-size:10px;line-height:1.6;color:#75684f;background:#e8e3d8;padding:10px;margin:12px 0 0}
+@media(max-width:620px){.checkout-form{padding:20px 15px 15px}.checkout-title h3{font-size:25px}.checkout-fields{gap:13px 9px}.checkout-fields input{height:42px;padding:0 9px;font-size:10px}.payment-option{padding:10px}.checkout-submit{font-size:8px}}
