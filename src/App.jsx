@@ -3,10 +3,10 @@ import React, { useMemo, useState } from 'react';
 const products = [
   {id:1,name:'The Atelier Blazer',category:'Men',type:'Outerwear',price:18900,tag:'BESTSELLER',tone:'sand',image:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85'},
   {id:2,name:'Sculpted Everyday Shirt',category:'Men',type:'Shirts',price:7900,tag:'NEW ARRIVAL',tone:'stone',image:'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=900&q=85'},
-  {id:3,name:'The Form Trousers',category:'Men',type:'Trousers',price:9900,tag:'',tone:'olive',image:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=900&q=85'},
+  {id:3,name:'The Form Trousers',category:'Men',type:'Trousers',price:9900,tag:'SPECIAL OFFER',tone:'olive',image:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=900&q=85'},
   {id:4,name:'Soft Structure Coat',category:'Women',type:'Outerwear',price:22900,tag:'LIMITED',tone:'cream',image:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&q=85'},
   {id:5,name:'Modern Classic Dress',category:'Women',type:'Dresses',price:14500,tag:'NEW ARRIVAL',tone:'rose',image:'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=900&q=85'},
-  {id:6,name:'The Weekend Knit',category:'Women',type:'Knitwear',price:8900,tag:'',tone:'grey',image:'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=900&q=85'},
+  {id:6,name:'The Weekend Knit',category:'Women',type:'Knitwear',price:8900,tag:'SPECIAL OFFER',tone:'grey',image:'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=900&q=85'},
   {id:7,name:'Essential Overshirt',category:'Men',type:'Shirts',price:8500,tag:'',tone:'brown',image:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=900&q=85'},
   {id:8,name:'The Quiet Luxury Set',category:'Women',type:'Sets',price:17900,tag:'EDITOR’S PICK',tone:'ivory',image:'https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=900&q=85'}
 ];
@@ -15,6 +15,7 @@ const money = n => 'Rs. ' + n.toLocaleString('en-PK');
 export default function App() {
   const [gender,setGender] = useState('All');
   const [category,setCategory] = useState('All pieces');
+  const [edit,setEdit] = useState('All edits');
   const [query,setQuery] = useState('');
   const [sort,setSort] = useState('featured');
   const [cart,setCart] = useState([]);
@@ -25,11 +26,11 @@ export default function App() {
   const [notice,setNotice] = useState('');
 
   const shown = useMemo(() => {
-    let list = products.filter(p => (gender==='All' || p.category===gender) && (category==='All pieces' || p.type===category) && (p.name.toLowerCase().includes(query.toLowerCase())));
+    let list = products.filter(p => (gender==='All' || p.category===gender) && (category==='All pieces' || p.type===category) && (edit==='All edits' || (edit==='New arrivals' && p.tag==='NEW ARRIVAL') || (edit==='Best sellers' && p.tag==='BESTSELLER') || (edit==='Special offers' && p.tag==='SPECIAL OFFER')) && (p.name.toLowerCase().includes(query.toLowerCase())));
     if(sort==='low') list=[...list].sort((a,b)=>a.price-b.price);
     if(sort==='high') list=[...list].sort((a,b)=>b.price-a.price);
     return list;
-  },[gender,category,query,sort]);
+  },[gender,category,edit,query,sort]);
   const cartCount = cart.reduce((n,p)=>n+p.qty,0);
   const total = cart.reduce((n,p)=>n+p.price*p.qty,0);
   const add = p => {setCart(old=>{const found=old.find(x=>x.id===p.id);return found?old.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x):[...old,{...p,qty:1}]});setNotice('Added to your bag');setDrawer(true);};
@@ -41,9 +42,9 @@ export default function App() {
     <header className="header">
       <button className="menu-button" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Toggle menu">☰</button>
       <nav className={mobileMenu?'nav open':'nav'}>
-        <button onClick={()=>{setGender('Men');setCategory('All pieces');setPage('shop');setMobileMenu(false)}}>MEN</button>
-        <button onClick={()=>{setGender('Women');setCategory('All pieces');setPage('shop');setMobileMenu(false)}}>WOMEN</button>
-        <button onClick={()=>{setGender('All');setCategory('All pieces');setPage('shop');setMobileMenu(false)}}>COLLECTION</button>
+        <button onClick={()=>{setGender('Men');setCategory('All pieces');setEdit('All edits');setPage('shop');setMobileMenu(false)}}>MEN</button>
+        <button onClick={()=>{setGender('Women');setCategory('All pieces');setEdit('All edits');setPage('shop');setMobileMenu(false)}}>WOMEN</button>
+        <button onClick={()=>{setGender('All');setCategory('All pieces');setEdit('All edits');setPage('shop');setMobileMenu(false)}}>COLLECTION</button>
         <a href="#story" onClick={()=>setMobileMenu(false)}>OUR STORY</a>
       </nav>
       <button className="wordmark" onClick={()=>{setPage('shop');setGender('All')}}>QORVÉLI<span>STYLE WITHOUT LIMITS.</span></button>
@@ -70,10 +71,10 @@ export default function App() {
           <div className="gender-tabs">{['All','Men','Women'].map(x=><button className={gender===x?'active':''} onClick={()=>{setGender(x);setCategory('All pieces')}} key={x}>{x==='All'?'ALL':x.toUpperCase()}</button>)}</div>
           <div className="tools-right"><input id="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search pieces..." /><select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
         </div>
-        <div className="category-row">{categories.map(c=><button className={category===c?'selected':''} key={c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+        <div className="edit-filters">{['All edits','New arrivals','Best sellers','Special offers'].map(x=><button className={edit===x?'selected':''} key={x} onClick={()=>setEdit(x)}>{x.toUpperCase()}</button>)}</div><div className="category-row">{categories.map(c=><button className={category===c?'selected':''} key={c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
         <div className="product-grid">{shown.map(p=><article className="product" key={p.id}><div className="product-image"><img src={p.image} alt={p.name} loading="lazy"/>{p.tag&&<span className="product-tag">{p.tag}</span>}<button className={wishlist.includes(p.id)?'wish active':'wish'} onClick={()=>toggleWish(p.id)} aria-label="Toggle wishlist">{wishlist.includes(p.id)?'♥':'♡'}</button><button className="quick-add" onClick={()=>add(p)}>ADD TO BAG <span>＋</span></button></div><div className="product-meta"><div><h3>{p.name}</h3><p>{p.category} · {p.type}</p></div><strong>{money(p.price)}</strong></div></article>)}</div>
         {shown.length===0&&<div className="empty">No pieces found. Try another search.</div>}
-        <div className="center-action"><span>SHOWING {shown.length} OF {products.length} PIECES</span><button className="outline-button" onClick={()=>{setGender('All');setCategory('All pieces');setQuery('')}}>VIEW ALL PIECES ↗</button></div>
+        <div className="center-action"><span>SHOWING {shown.length} OF {products.length} PIECES</span><button className="outline-button" onClick={()=>{setGender('All');setCategory('All pieces');setEdit('All edits');setQuery('')}}>VIEW ALL PIECES ↗</button></div>
       </section>
       <section className="campaign" id="story"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1800&q=90" alt="Qorveli seasonal editorial"/><div className="campaign-copy"><p className="eyebrow light">A POINT OF VIEW</p><h2>Wear what<br/><i>moves you.</i></h2><p>Personal style is never about more.<br/>It is about knowing what matters.</p><button className="light-button" onClick={()=>{setGender('All');document.getElementById('collection').scrollIntoView({behavior:'smooth'})}}>EXPLORE THE EDIT ↗</button></div></section>
       <section className="values"><div><span>01 /</span><h3>Thoughtful<br/>design</h3><p>Clean lines. Considered details. Nothing without purpose.</p></div><div><span>02 /</span><h3>Everyday<br/>confidence</h3><p>Pieces that work with your life, not against it.</p></div><div><span>03 /</span><h3>Beyond<br/>the moment</h3><p>A modern wardrobe built around lasting style.</p></div></section>
