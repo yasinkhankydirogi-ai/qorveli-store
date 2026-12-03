@@ -97,7 +97,7 @@ export default function App() {
       <section className="hero">
         <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=2000&q=90" alt="QORVÉLI fashion editorial campaign" />
         <div className="hero-shade"></div>
-        <div className="hero-copy"><p className="eyebrow light">THE QORVÉLI EDIT · NEW SEASON</p><h1>Style is<br/><i>your story.</i></h1><p>Pieces with presence. Thoughtful details.<br/>Made for your own kind of style.</p><button className="light-button" onClick={()=>{setGender('All');document.getElementById('collection').scrollIntoView({behavior:'smooth'})}}>DISCOVER THE COLLECTION <span>↗</span></button></div>
+        <div className="hero-copy"><p className="eyebrow light">QORVÉLI / FUTURE FORM · 2026</p><h1>BE<br/><i>UNCOMMON.</i></h1><p>Fashion without a fixed shape.<br/>A new point of view for the way you move.</p><button className="light-button" onClick={()=>{setGender('All');document.getElementById('collection').scrollIntoView({behavior:'smooth'})}}>ENTER THE COLLECTION <span>↗</span></button></div>
         <div className="hero-index">01 — THE NEW EDIT</div>
       </section>
       <section className="intro-strip"><span>DESIGNED WITH INTENTION</span><b>✳</b><span>MADE FOR EVERY DAY</span><b>✳</b><span>DEFINED BY YOU</span></section><div className="brand-marquee">NEW SEASON&nbsp; ✳ &nbsp;NEW PERSPECTIVE&nbsp; ✳ &nbsp;STYLE WITHOUT LIMITS&nbsp; ✳ &nbsp;NEW SEASON&nbsp; ✳</div>
@@ -118,7 +118,7 @@ export default function App() {
     </>}
     <footer className="footer">
       <div className="footer-editorial">
-        <div className="footer-editorial-copy"><p className="eyebrow">THE QORVÉLI WORLD</p><h2>Wear your<br/><i>own story.</i></h2><p>Modern essentials. A little more intention.<br/>A lot more you.</p><a href="#collection">DISCOVER THE COLLECTION ↗</a></div>
+        <div className="footer-editorial-copy"><p className="eyebrow">THE QORVÉLI WORLD</p><h2>MAKE<br/><i>NOISE.</i></h2><p>Not made to blend in.<br/>Designed to move culture forward.</p><a href="#collection">DISCOVER THE COLLECTION ↗</a></div>
         <div className="footer-photo-grid">
           <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&q=88" alt="QORVÉLI fashion editorial portrait" loading="lazy"/>
           <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&q=88" alt="Contemporary street style fashion" loading="lazy"/>
