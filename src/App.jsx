@@ -3,21 +3,17 @@ import AdminPanel from './AdminPanel.jsx';
 import { supabase } from './supabase';
 
 const products = [
-  {id:1,name:'The Atelier Blazer',category:'Men',type:'Outerwear',price:18900,tag:'BESTSELLER',tone:'sand',image:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85'},
-  {id:2,name:'Sculpted Everyday Shirt',category:'Men',type:'Shirts',price:7900,tag:'NEW ARRIVAL',tone:'stone',image:'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=900&q=85'},
-  {id:3,name:'The Form Trousers',category:'Men',type:'Trousers',price:9900,tag:'SPECIAL OFFER',tone:'olive',image:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=900&q=85'},
-  {id:4,name:'Soft Structure Coat',category:'Women',type:'Outerwear',price:22900,tag:'LIMITED',tone:'cream',image:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&q=85'},
-  {id:5,name:'Modern Classic Dress',category:'Women',type:'Dresses',price:14500,tag:'NEW ARRIVAL',tone:'rose',image:'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=900&q=85'},
-  {id:6,name:'The Weekend Knit',category:'Women',type:'Knitwear',price:8900,tag:'SPECIAL OFFER',tone:'grey',image:'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=900&q=85'},
-  {id:7,name:'Essential Overshirt',category:'Men',type:'Shirts',price:8500,tag:'',tone:'brown',image:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=900&q=85'},
-  {id:8,name:'The Quiet Luxury Set',category:'Women',type:'Sets',price:17900,tag:'EDITOR’S PICK',tone:'ivory',image:'https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=900&q=85'}
+{id:1,name:'The Atelier Blazer',category:'Men',type:'Outerwear',price:18900,tag:'BESTSELLER',tone:'sand',image:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85'},
+{id:2,name:'Sculpted Everyday Shirt',category:'Men',type:'Shirts',price:7900,tag:'NEW ARRIVAL',tone:'stone',image:'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=900&q=85'},
+{id:3,name:'The Form Trousers',category:'Men',type:'Trousers',price:9900,tag:'SPECIAL OFFER',tone:'olive',image:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=900&q=85'},
+{id:7,name:'Essential Overshirt',category:'Men',type:'Shirts',price:8500,tag:'',tone:'brown',image:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=900&q=85'}
 ];
 const money = n => 'Rs. ' + n.toLocaleString('en-PK');
 
 export default function App() {
   const [catalogue,setCatalogue] = useState(products);
-  useEffect(() => { let live=true; if(!import.meta.env.VITE_SUPABASE_URL) return; (async()=>{ const {data,error}=await supabase.from('products').select('*,categories(name,slug),product_images(storage_path,image_url,sort_order),product_variants(size,color,stock)').eq('status','active').order('created_at',{ascending:false}); if(!live||error||!data?.length)return; const mapped=data.map(p=>({...p,id:p.id,category:p.gender==='Men'?'Men':p.gender==='Women'?'Women':'All',type:p.categories?.name || 'Clothing',tag:p.featured?'FEATURED':'',tone:'cream',image:p.product_images?.[0]?.image_url || (p.product_images?.[0]?.storage_path ? supabase.storage.from('qorveli-products').getPublicUrl(p.product_images[0].storage_path).data.publicUrl : 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85')})); setCatalogue(mapped); })(); return ()=>{live=false}; },[]);
-  const [gender,setGender] = useState('All');
+  useEffect(() => { let live=true; if(!import.meta.env.VITE_SUPABASE_URL) return; (async()=>{ const {data,error}=await supabase.from('products').select('*,categories(name,slug),product_images(storage_path,image_url,sort_order),product_variants(size,color,stock)').eq('status','active').order('created_at',{ascending:false}); if(!live||error||!data?.length)return; const mapped=data.filter(p=>p.gender==='Men').map(p=>({...p,id:p.id,category:'Men',type:p.categories?.name || 'Clothing',tag:p.featured?'FEATURED':'',tone:'cream',image:p.product_images?.[0]?.image_url || (p.product_images?.[0]?.storage_path ? supabase.storage.from('qorveli-products').getPublicUrl(p.product_images[0].storage_path).data.publicUrl : 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85')})); if(mapped.length)setCatalogue(mapped); })(); return ()=>{live=false}; },[]);
+  const [gender,setGender] = useState('Men');
   const [category,setCategory] = useState('All pieces');
   const [edit,setEdit] = useState('All edits');
   const [query,setQuery] = useState('');
@@ -41,7 +37,7 @@ export default function App() {
   const [studioColor,setStudioColor] = useState('#b8a78e');
 
   const shown = useMemo(() => {
-    let list = catalogue.filter(p => (gender==='All' || p.category===gender) && (category==='All pieces' || p.type===category) && (edit==='All edits' || (edit==='New arrivals' && p.tag==='NEW ARRIVAL') || (edit==='Best sellers' && p.tag==='BESTSELLER') || (edit==='Special offers' && p.tag==='SPECIAL OFFER')) && (p.name.toLowerCase().includes(query.toLowerCase())));
+    let list = catalogue.filter(p => p.category==='Men' && (gender==='All' || p.category===gender) && (category==='All pieces' || p.type===category) && (edit==='All edits' || (edit==='New arrivals' && p.tag==='NEW ARRIVAL') || (edit==='Best sellers' && p.tag==='BESTSELLER') || (edit==='Special offers' && p.tag==='SPECIAL OFFER')) && (p.name.toLowerCase().includes(query.toLowerCase())));
     if(sort==='low') list=[...list].sort((a,b)=>a.price-b.price);
     if(sort==='high') list=[...list].sort((a,b)=>b.price-a.price);
     return list;
@@ -69,7 +65,9 @@ export default function App() {
     setCheckoutMessage('Order placed successfully! Your order number is #'+order.order_number+'.');
     setCart([]); setCheckoutOpen(false); setNotice('Your QORVÉLI order #'+order.order_number+' has been received.');
   }
-  const categories = ['All pieces','Outerwear','Shirts','Trousers','Dresses','Knitwear','Sets'];
+  const categories = ['All pieces','Outerwear','Shirts','Trousers','Knitwear'];
+  const menStock = catalogue.filter(p=>p.category==='Men');
+  const seasonalGroups = [{name:'WINTER',note:'THE WINTER COLLECTION',types:['Outerwear','Knitwear']},{name:'SUMMER',note:'THE SUMMER COLLECTION',types:['Shirts','Trousers']},{name:'SPRING',note:'THE SPRING COLLECTION',types:['Shirts']},{name:'AUTUMN',note:'THE AUTUMN COLLECTION',types:['Outerwear','Trousers']}];
 
   return <div className="site">
     <div className="announcement">COMPLIMENTARY DELIVERY ON ORDERS OVER RS. 20,000 <span>✦</span> MADE TO MOVE WITH YOU</div>
@@ -77,8 +75,8 @@ export default function App() {
       <button className="menu-button" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Toggle menu">☰</button>
       <nav className={mobileMenu?'nav open':'nav'}>
         <button onClick={()=>{setGender('Men');setCategory('All pieces');setEdit('All edits');setPage('shop');setMobileMenu(false)}}>MEN</button>
-        <button onClick={()=>{setGender('Women');setCategory('All pieces');setEdit('All edits');setPage('shop');setMobileMenu(false)}}>WOMEN</button>
-        <button onClick={()=>{setGender('All');setCategory('All pieces');setEdit('All edits');setPage('shop');setMobileMenu(false)}}>COLLECTION</button>
+        
+        <button onClick={()=>{setGender('Men');setCategory('All pieces');setEdit('All edits');setPage('shop');setMobileMenu(false)}}>COLLECTION</button>
         <a href="#story" onClick={()=>setMobileMenu(false)}>OUR STORY</a>
       </nav>
       <button className="wordmark" onClick={()=>{setPage('shop');setGender('All')}}>QORVÉLI<span>STYLE WITHOUT LIMITS.</span></button>
@@ -95,16 +93,16 @@ export default function App() {
     page==='product' && selectedProduct ? <main className="product-detail"><button className="back-link" onClick={()=>setPage('shop')}>← BACK TO COLLECTION</button><div className="detail-layout"><div className="detail-gallery"><img className="detail-main-image" src={selectedProduct.image} alt={selectedProduct.name}/><div className="detail-thumbs"><img src={selectedProduct.image} alt="Product view"/><img src={selectedProduct.image} alt="Product detail"/><img src={selectedProduct.image} alt="Product texture"/></div></div><div className="detail-info"><p className="eyebrow">QORVÉLI / {selectedProduct.category.toUpperCase()}</p><h1>{selectedProduct.name}</h1><div className="detail-rating">★★★★★ <span>4.8 · Customer favourite</span></div><strong className="detail-price">{money(selectedProduct.price)}</strong><p className="detail-copy">A considered wardrobe essential, designed with a modern silhouette and thoughtful details. Made to bring effortless confidence to everyday dressing.</p><div className="detail-option"><b>COLOUR</b><span>{selectedColor}</span></div><div className="swatches">{['Black','Stone','Sand'].map(x=><button key={x} className={selectedColor===x?'chosen':''} onClick={()=>setSelectedColor(x)} aria-label={x} title={x}><i style={{background:({Black:'#171714',Stone:'#b8b3a8',Sand:'#c9b99d'})[x]}}/></button>)}</div><div className="detail-option"><b>SELECT SIZE</b><span>Size guide ↗</span></div><div className="sizes">{['XS','S','M','L','XL'].map(x=><button key={x} className={selectedSize===x?'chosen':''} onClick={()=>setSelectedSize(x)}>{x}</button>)}</div><button className="dark-button detail-add" onClick={()=>add(selectedProduct,{size:selectedSize,color:selectedColor})}>ADD TO BAG · {money(selectedProduct.price)}</button><div className="detail-accordions"><details open><summary>PRODUCT DESCRIPTION</summary><p>Refined everyday design, versatile styling and a considered fit. A timeless addition to your wardrobe.</p></details><details><summary>DETAILS & CARE</summary><p>Care instructions and exact fabric composition will be added with verified product information.</p></details><details><summary>DELIVERY & RETURNS</summary><p>Delivery options and return policy will be confirmed at checkout.</p></details></div><div className="review-preview"><b>Customer reviews</b><p>★★★★★ <span>4.8 out of 5 · Preview rating</span></p><small>Verified customer reviews will appear here once customer accounts and orders are active.</small></div></div></div></main> :
     <>
       <section className="hero dresscode-hero">
-        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=2200&q=90" alt="QORVÉLI contemporary fashion campaign" />
+        <img src={menStock[0]?.image || "https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=2200&q=90"} alt="QORVÉLI menswear campaign" />
         <div className="hero-shade"></div>
         <div className="hero-copy"><p className="eyebrow light">QORVÉLI / THE NEW SEASON</p><h1>FORM<br/><i>IN MOTION.</i></h1><p>Contemporary pieces. Considered details.<br/>A new perspective on everyday dressing.</p><button className="light-button" onClick={()=>{setGender('All');document.getElementById('collection').scrollIntoView({behavior:'smooth'})}}>DISCOVER THE COLLECTION <span>↗</span></button></div>
         <div className="hero-index">01 — THE QORVÉLI EDIT</div>
       </section>
       <section className="intro-strip"><span>DESIGNED WITH INTENTION</span><b>✳</b><span>MADE FOR EVERY DAY</span><b>✳</b><span>DEFINED BY YOU</span></section><div className="brand-marquee">NEW SEASON&nbsp; ✳ &nbsp;NEW PERSPECTIVE&nbsp; ✳ &nbsp;STYLE WITHOUT LIMITS&nbsp; ✳ &nbsp;NEW SEASON&nbsp; ✳</div>
-      <section className="seasonal section"><div className="section-heading"><div><p className="eyebrow">CURATED FOR THE MOMENT</p><h2>Seasonal <i>collections.</i></h2></div><p className="section-note">Discover the pieces shaping<br/>the season ahead.</p></div><div className="seasonal-grid"><button onClick={()=>{setGender('Women');setPage('shop');document.getElementById('collection')?.scrollIntoView({behavior:'smooth'})}}><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&q=85" alt="Women's seasonal fashion"/><span>THE WOMEN'S EDIT<small>EXPLORE COLLECTION ↗</small></span></button><button onClick={()=>{setGender('Men');setPage('shop');document.getElementById('collection')?.scrollIntoView({behavior:'smooth'})}}><img src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=1000&q=85" alt="Men's seasonal fashion"/><span>THE MEN'S EDIT<small>EXPLORE COLLECTION ↗</small></span></button></div></section><section className="collection section" id="collection">
+      <section className="seasonal section seasonal-editorial"><div className="seasonal-intro"><p className="eyebrow">QORVÉLI / THE YEAR IN STYLE</p><h2>SEASONS OF<br/><i>EXPRESSION.</i></h2><p>Four considered edits. One point of view.</p></div>{seasonalGroups.map((season,index)=>{const items=menStock.filter(p=>season.types.includes(p.type));return <section className="season-row" key={season.name}><div className="season-row-heading"><div><p className="eyebrow">0{index+1} / QORVÉLI SEASONAL EDIT</p><h3>{season.name}<i>.</i></h3><span>{season.note}</span></div><span className="season-count">{String(items.length).padStart(2,'0')} PIECES</span></div><div className="season-products">{items.map(p=><article className="season-product" key={p.id}><button className="season-product-image" onClick={()=>{setSelectedProduct(p);setPage('product')}}><img src={p.image} alt={p.name}/><span>VIEW PIECE ↗</span></button><div><b>{p.name}</b><span>{money(p.price)}</span></div></article>)}{items.length===0&&<p className="season-empty">New pieces for this edit are coming soon.</p>}</div></section>})}</section><section className="collection section" id="collection">
         <div className="section-heading"><div><p className="eyebrow">THE QORVÉLI EDIT</p><h2>Find your <i>form.</i></h2></div><p className="section-note">A considered edit of modern essentials<br/>and pieces worth keeping.</p></div>
         <div className="toolbar">
-          <div className="gender-tabs">{['All','Men','Women'].map(x=><button className={gender===x?'active':''} onClick={()=>{setGender(x);setCategory('All pieces')}} key={x}>{x==='All'?'ALL':x.toUpperCase()}</button>)}</div>
+          <div className="gender-tabs">{['Men'].map(x=><button className="active" onClick={()=>{setGender('Men');setCategory('All pieces')}} key={x}>MEN</button>)}</div>
           <div className="tools-right"><input id="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search pieces..." /><select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
         </div>
         <div className="edit-filters">{['All edits','New arrivals','Best sellers','Special offers'].map(x=><button className={edit===x?'selected':''} key={x} onClick={()=>setEdit(x)}>{x.toUpperCase()}</button>)}</div><div className="category-row">{categories.map(c=><button className={category===c?'selected':''} key={c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
@@ -112,7 +110,7 @@ export default function App() {
         {shown.length===0&&<div className="empty">No pieces found. Try another search.</div>}
         <div className="center-action"><span>SHOWING {shown.length} OF {catalogue.length} PIECES</span><button className="outline-button" onClick={()=>{setGender('All');setCategory('All pieces');setEdit('All edits');setQuery('')}}>VIEW ALL PIECES ↗</button></div>
       </section>
-      <section className="campaign" id="story"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1800&q=90" alt="Qorveli seasonal editorial"/><div className="campaign-copy"><p className="eyebrow light">A POINT OF VIEW</p><h2>Wear what<br/><i>moves you.</i></h2><p>Personal style is never about more.<br/>It is about knowing what matters.</p><button className="light-button" onClick={()=>{setGender('All');document.getElementById('collection').scrollIntoView({behavior:'smooth'})}}>EXPLORE THE EDIT ↗</button></div></section>
+      <section className="campaign" id="story"><img src={menStock[1]?.image || menStock[0]?.image || "https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=1800&q=90"} alt="QORVÉLI menswear editorial"/><div className="campaign-copy"><p className="eyebrow light">A POINT OF VIEW</p><h2>Wear what<br/><i>moves you.</i></h2><p>Personal style is never about more.<br/>It is about knowing what matters.</p><button className="light-button" onClick={()=>{setGender('All');document.getElementById('collection').scrollIntoView({behavior:'smooth'})}}>EXPLORE THE EDIT ↗</button></div></section>
       <section className="values"><div><span>01 /</span><h3>Thoughtful<br/>design</h3><p>Clean lines. Considered details. Nothing without purpose.</p></div><div><span>02 /</span><h3>Everyday<br/>confidence</h3><p>Pieces that work with your life, not against it.</p></div><div><span>03 /</span><h3>Beyond<br/>the moment</h3><p>A modern wardrobe built around lasting style.</p></div></section>
       <section className="newsletter"><p className="eyebrow">A NOTE FROM QORVÉLI</p><h2>Stay in the <i>know.</i></h2><p>New collections, considered stories and first access.</p><form onSubmit={e=>{e.preventDefault();setNotice('Thank you. Newsletter signup will activate with the store backend.')}}><input type="email" placeholder="Your email address" required/><button>SUBSCRIBE ↗</button></form></section>
     </>}
@@ -120,13 +118,11 @@ export default function App() {
       <div className="footer-editorial">
         <div className="footer-editorial-copy"><p className="eyebrow">THE QORVÉLI WORLD</p><h2>MAKE<br/><i>NOISE.</i></h2><p>Not made to blend in.<br/>Designed to move culture forward.</p><a href="#collection">DISCOVER THE COLLECTION ↗</a></div>
         <div className="footer-photo-grid">
-          <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&q=88" alt="QORVÉLI fashion editorial portrait" loading="lazy"/>
-          <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&q=88" alt="Contemporary street style fashion" loading="lazy"/>
-          <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&q=88" alt="Minimal fashion look" loading="lazy"/>
+          {menStock.slice(0,3).map(p=><img key={p.id} src={p.image} alt={p.name} loading="lazy"/>)}
         </div>
       </div>
       <div className="footer-news"><div><p className="eyebrow">A NOTE FROM QORVÉLI</p><h3>Stay close to <i>what’s new.</i></h3></div><form onSubmit={e=>{e.preventDefault();setNotice('Thank you. Newsletter signup will activate with the store backend.')}}><input type="email" placeholder="Enter your email address" required/><button type="submit">JOIN US ↗</button></form></div>
-      <div className="footer-top"><div className="footer-brand"><div className="wordmark-static">QORVÉLI</div><p>STYLE WITHOUT LIMITS.</p></div><div><b>EXPLORE</b><a href="#collection">New arrivals</a><a href="#collection">Men</a><a href="#collection">Women</a></div><div><b>CLIENT CARE</b><a href="#footer">Shipping & returns</a><a href="#footer">Size guide</a><a href="#footer">Contact</a></div><div><b>FOLLOW THE JOURNEY</b><a href="#footer">Instagram ↗</a><a href="#footer">Pinterest ↗</a></div></div>
+      <div className="footer-top"><div className="footer-brand"><div className="wordmark-static">QORVÉLI</div><p>STYLE WITHOUT LIMITS.</p></div><div><b>EXPLORE</b><a href="#collection">New arrivals</a><a href="#collection">Men</a></div><div><b>CLIENT CARE</b><a href="#footer">Shipping & returns</a><a href="#footer">Size guide</a><a href="#footer">Contact</a></div><div><b>FOLLOW THE JOURNEY</b><a href="#footer">Instagram ↗</a><a href="#footer">Pinterest ↗</a></div></div>
       <div className="footer-bottom"><span>© 2026 QORVÉLI. ALL RIGHTS RESERVED.</span><span>MADE FOR YOUR OWN KIND OF STYLE.</span><button onClick={()=>setPage('admin')}>ADMIN PREVIEW</button></div>
     </footer>
 
