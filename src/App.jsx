@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import AdminPanel from './AdminPanel.jsx';
 import { supabase } from './supabase';
 
@@ -277,42 +277,96 @@ const seasonCss = `
 .orange-band div{display:inline-block;font:800 13px 'DM Sans',sans-serif;letter-spacing:2px;animation:bandRun 40s linear infinite}
 @keyframes bandRun{to{transform:translateX(-50%)}}
 @media(max-width:700px){.rail-item:not(.on){flex-basis:70px}.rail-item.on{flex-basis:46vw}.rail-arrow{display:none}}
-/* TIK 2: design studio */
-.studio{position:relative;background:#06070d;color:#f4f1ea;display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,4vw,60px);padding:clamp(40px,6vw,80px) 5%;overflow:hidden;align-items:center}
-.studio-mist{position:absolute;inset:-20%;background:radial-gradient(circle at 30% 40%,var(--tee),transparent 45%),radial-gradient(circle at 75% 70%,rgba(184,150,74,.5),transparent 40%);opacity:.38;filter:blur(60px);transition:background .8s;animation:mistMove 14s ease-in-out infinite alternate;pointer-events:none}
+/* TIK 2: live design studio v2 */
+.studio{position:relative;background:#06070d;color:#f4f1ea;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:clamp(20px,3.5vw,54px);padding:clamp(36px,5vw,70px) 4%;overflow:hidden;align-items:start}
+.studio-mist{position:absolute;inset:-25%;background:radial-gradient(circle at 28% 45%,var(--tee),transparent 42%),radial-gradient(circle at 78% 70%,rgba(184,150,74,.55),transparent 38%),radial-gradient(circle at 60% 10%,var(--glow),transparent 30%);opacity:.34;filter:blur(64px);transition:opacity .6s;animation:mistMove 14s ease-in-out infinite alternate;pointer-events:none}
 @keyframes mistMove{to{transform:translate(4%,3%) scale(1.08)}}
-.studio-left,.studio-panel{position:relative;z-index:1}
-.studio-kicker{font-size:10px;letter-spacing:3px;color:#b8a78e;margin:0 0 16px}
-.studio-left h2{font:800 clamp(36px,6vw,84px)/.95 'DM Sans',sans-serif;letter-spacing:-.03em;margin:0 0 24px}
+.studio-left,.studio-panel{position:relative;z-index:1;min-width:0}
+.studio-kicker{font-size:10px;letter-spacing:3px;color:#b8a78e;margin:0 0 14px}
+.studio-left h2{font:800 clamp(34px,5.4vw,78px)/.95 'DM Sans',sans-serif;letter-spacing:-.03em;margin:0 0 20px}
 .studio-left h2 i{font-family:'Playfair Display',serif;font-weight:400;color:#a8d58a}
-.studio-views{display:inline-flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:30px;margin-bottom:10px}
-.studio-views button{background:none;border:0;color:#cfcabf;padding:8px 16px;border-radius:30px;font-size:10px;letter-spacing:1.4px;cursor:pointer}
+.studio-views{display:inline-flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:30px}
+.studio-views button{background:none;border:0;color:#cfcabf;padding:8px 18px;border-radius:30px;font-size:10px;letter-spacing:1.4px;cursor:pointer;transition:background .25s,color .25s}
 .studio-views button.on{background:#f4f1ea;color:#111}
-.tee-stage{position:relative;height:clamp(280px,40vw,420px);display:grid;place-items:center;perspective:900px}
-.tee-svg{width:min(78%,380px);filter:drop-shadow(0 30px 30px rgba(0,0,0,.5));animation:teeFloat 5s ease-in-out infinite;transition:transform .4s}
-.tee-stage.spin .tee-svg{animation:teeSpin 7s linear infinite}
-@keyframes teeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@keyframes teeSpin{to{transform:rotateY(360deg)}}
-.tee-ring{position:absolute;bottom:3%;width:min(70%,340px);height:34px;border-radius:50%;border:2px solid rgba(240,213,138,.85);box-shadow:0 0 30px rgba(240,213,138,.6),inset 0 0 20px rgba(240,213,138,.4)}
-.studio-panel{background:rgba(10,11,18,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);padding:26px;border-radius:6px}
-.studio-panel h3{font:700 22px 'DM Sans',sans-serif;margin:0 0 4px}.studio-panel small{font-size:10px;color:#8d877a;letter-spacing:.4px}
-.sp-tabs{display:flex;gap:6px;margin:18px 0 14px;border-bottom:1px solid rgba(255,255,255,.1)}
-.sp-tabs button{background:none;border:0;color:#8d877a;padding:10px 12px;font-size:11px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ls-stage{position:relative;height:clamp(360px,50vw,540px);display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ls-stage:active{cursor:grabbing}
+.ls-beam{position:absolute;top:0;left:50%;width:64%;height:92%;transform:translateX(-50%);background:linear-gradient(to bottom,rgba(var(--beam),.42),rgba(var(--beam),.05) 80%,transparent);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(8px);pointer-events:none;transition:background .6s}
+.ls-hanger{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;opacity:.9}
+.ls-float{display:grid;place-items:center;width:100%;margin-top:34px;animation:teeFloat 5.5s ease-in-out infinite}
+@keyframes teeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.ls-persp{perspective:1100px;width:min(72%,400px)}
+.ls-spin{position:relative;width:100%;aspect-ratio:1;transform-style:preserve-3d;will-change:transform}
+.ls-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ls-face.b{transform:rotateY(180deg)}
+.ls-face.off{pointer-events:none}
+.ls-svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 26px 22px rgba(0,0,0,.5))}
+.ls-ring{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(76%,420px);height:40px;border-radius:50%;border:2px solid var(--glow);box-shadow:0 0 30px var(--glow),inset 0 0 22px var(--glow),0 0 70px -10px var(--glow);opacity:.9;pointer-events:none;transition:border-color .6s,box-shadow .6s}
+.ls-hint{position:absolute;right:0;bottom:-4px;font-size:9px;letter-spacing:2px;color:#8d877a;pointer-events:none}
+.ls-rail{margin-top:26px;position:relative;z-index:2}
+.ls-rail>small{display:block;font-size:9px;letter-spacing:3px;color:#8d877a;margin-bottom:10px}
+.ls-rail>div{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.ls-rail>div::-webkit-scrollbar{display:none}
+.ls-rail button{flex:0 0 clamp(92px,12vw,118px);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 8px;color:#e9e4d8;cursor:pointer;display:grid;gap:4px;justify-items:center;transition:background .25s,border-color .25s,transform .25s}
+.ls-rail button:hover{transform:translateY(-3px);background:rgba(255,255,255,.1)}
+.ls-rail button.on{border-color:#f0d58a;background:rgba(240,213,138,.12)}
+.ls-rail svg{width:54px;height:54px}.ls-rail b{font-size:10px;font-weight:600}.ls-rail span{font-size:9px;color:#9a9486}
+.studio-panel{background:rgba(10,11,18,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);padding:22px;border-radius:8px;display:flex;flex-direction:column}
+.studio-panel h3{font:700 22px 'DM Sans',sans-serif;margin:0 0 4px}.studio-panel>small{font-size:10px;color:#8d877a;letter-spacing:.4px}
+.sp-tabs{display:flex;gap:2px;margin:16px 0 12px;border-bottom:1px solid rgba(255,255,255,.1);overflow-x:auto;scrollbar-width:none}
+.sp-tabs::-webkit-scrollbar{display:none}
+.sp-tabs button{background:none;border:0;color:#8d877a;padding:10px 11px;font-size:11px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .sp-tabs button.on{color:#fff;border-color:#f0d58a}
-.sp-body{min-height:100px;margin-bottom:14px}
+.sp-scroll{height:clamp(250px,36vh,360px);overflow-y:auto;padding-right:4px;margin-bottom:12px;scrollbar-width:thin}
+.ls-lab{font-size:9px;letter-spacing:2px;color:#8d877a;margin:14px 0 8px}
+.ls-lab:first-child{margin-top:2px}
 .sw-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .sw-grid button{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.2);cursor:pointer;transition:transform .2s}
 .sw-grid button:hover{transform:scale(1.1)}.sw-grid button.on{border-color:#f0d58a;box-shadow:0 0 0 3px rgba(240,213,138,.35)}
-.sp-body input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;padding:12px;font-size:13px;outline:0;margin-bottom:10px}
-.font-row,.gfx-row{display:flex;gap:8px;flex-wrap:wrap}
-.font-row button,.gfx-row button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e9e4d8;padding:10px 14px;font-size:12px;cursor:pointer;border-radius:4px}
-.font-row button.on,.gfx-row button.on{background:#f0d58a;color:#111;border-color:#f0d58a}
-.sp-sum,.sp-total{display:flex;justify-content:space-between;font-size:12px;color:#bdb8ad;padding:6px 0}
+.sw-grid.cust{margin-top:12px;grid-template-columns:repeat(6,1fr)}
+.ls-cf{display:flex;align-items:center;gap:10px;margin:8px 0}
+.ls-cf>span{font-size:11px;color:#bdb8ad;min-width:84px}
+.ls-rainbow{width:38px;height:38px;border-radius:50%;background:conic-gradient(#f33,#ff0,#3f3,#0ff,#33f,#f3f,#f33);display:block;position:relative;overflow:hidden;cursor:pointer;flex:0 0 auto;border:2px solid rgba(255,255,255,.4)}
+.ls-rainbow input{position:absolute;inset:-8px;width:60px;height:60px;opacity:0;cursor:pointer}
+.ls-hex{width:96px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;padding:9px;font-size:12px;letter-spacing:1px;text-transform:uppercase;outline:0}
+.ls-mini{background:none;border:1px dashed rgba(255,255,255,.3);color:#cfcabf;padding:8px 12px;font-size:11px;cursor:pointer;margin-top:6px}
+.ls-add{width:100%;background:#f0d58a;color:#111;border:0;padding:12px;font:700 11px 'DM Sans',sans-serif;letter-spacing:1.8px;cursor:pointer;margin-bottom:10px}
+.ls-ta{width:100%;box-sizing:border-box;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;padding:10px;font-size:13px;outline:0;resize:vertical;margin-bottom:8px;font-family:inherit}
+.ls-tog{display:flex;gap:6px;margin-bottom:6px}
+.ls-tog button,.gfx-row button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e9e4d8;padding:9px 14px;font-size:12px;cursor:pointer;border-radius:4px}
+.ls-tog button.on,.gfx-row button.on{background:#f0d58a;color:#111;border-color:#f0d58a}
+.gfx-row{display:flex;gap:8px;flex-wrap:wrap}
+.ls-sl{display:grid;grid-template-columns:70px 1fr 46px;align-items:center;gap:10px;font-size:11px;color:#bdb8ad;margin:7px 0}
+.ls-sl input{width:100%;accent-color:#f0d58a}.ls-sl b{font-weight:500;text-align:right;color:#fff;font-size:11px}
+.ls-search,.ls-gf input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;padding:10px;font-size:12px;outline:0}
+.ls-fonts{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:190px;overflow-y:auto;margin-top:8px;padding-right:4px}
+.ls-fonts button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#f4f1ea;padding:9px 8px;font-size:15px;cursor:pointer;text-align:left;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-fonts button.on{border-color:#f0d58a;background:rgba(240,213,138,.16)}
+.ls-gf{display:flex;gap:8px}.ls-gf button{background:#f4f1ea;color:#111;border:0;padding:0 16px;font-size:11px;font-weight:700;cursor:pointer}
+.ls-gm{display:block;color:#a8d58a;font-size:11px;margin-top:6px}
+.ls-row2{display:flex;gap:8px;margin-top:12px}
+.ls-row2 button{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e9e4d8;padding:10px;font-size:11px;cursor:pointer}
+.ls-row2 button.danger,.ls-ly button.danger{color:#ff8e86;border-color:rgba(255,142,134,.4)}
+.ls-empty{font-size:12px;line-height:1.7;color:#9a9486;margin:10px 0}
+.ls-drop{border:1.5px dashed rgba(240,213,138,.55);border-radius:8px;padding:20px 12px;text-align:center;cursor:pointer;display:grid;gap:6px;background:rgba(240,213,138,.05);transition:background .25s}
+.ls-drop.on,.ls-drop:hover{background:rgba(240,213,138,.14)}
+.ls-drop b{font-size:13px;color:#f0d58a}.ls-drop span{font-size:10px;color:#9a9486}
+.ls-shapes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ls-shapes button{aspect-ratio:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:6px;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .2s}
+.ls-shapes button:hover{background:rgba(240,213,138,.2);transform:translateY(-2px)}
+.ls-layers{display:grid;gap:6px}
+.ls-ly{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:8px;border-radius:6px;cursor:pointer}
+.ls-ly.on{border-color:#f0d58a;background:rgba(240,213,138,.12)}
+.ls-ic{width:22px;text-align:center;color:#f0d58a}
+.ls-nm{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ls-nm small{margin-left:8px;color:#8d877a;font-size:9px;text-transform:uppercase}
+.ls-ly button{background:none;border:1px solid rgba(255,255,255,.18);color:#cfcabf;width:26px;height:26px;cursor:pointer;font-size:12px;border-radius:4px}
+.ls-qty{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.2)}
+.ls-qty button{width:40px;height:40px;background:none;border:0;color:#fff;font-size:16px;cursor:pointer}.ls-qty span{min-width:40px;text-align:center}
+.sp-sum,.sp-total{display:flex;justify-content:space-between;font-size:12px;color:#bdb8ad;padding:5px 0}
 .sp-total{border-top:1px solid rgba(255,255,255,.14);margin-top:8px;padding-top:12px;font-size:14px;color:#fff}.sp-total b{font-size:20px;color:#f0d58a}
 .sp-act{display:flex;gap:10px;margin-top:14px}
 .sp-reset{background:none;border:1px solid rgba(255,255,255,.25);color:#cfcabf;padding:0 18px;cursor:pointer;font-size:11px}
 .sp-req{flex:1;background:#f0d58a;color:#111;border:0;padding:15px;font:700 11px 'DM Sans',sans-serif;letter-spacing:1.8px;cursor:pointer;transition:background .25s}.sp-req:hover{background:#fff}
-@media(max-width:860px){.studio{grid-template-columns:1fr}}
+@media(max-width:900px){.studio{grid-template-columns:1fr}.sp-scroll{height:auto;max-height:420px}.ls-hint{display:none}}
 /* TIK 5: atelier steps */
 .atelier{background:#0e0d0b;color:#f4f1ea;padding:clamp(44px,6vw,84px) 0 clamp(44px,6vw,84px) 5%}
 .atelier-head p{font-size:10px;letter-spacing:3px;color:#b8964a;margin:0 0 12px}
@@ -585,71 +639,317 @@ function RailSection({ items, money, onOpen }) {
   </section>;
 }
 
-// ===== Design studio (TIK 2) =====
-const STUDIO = { base: 4500, text: 500, graphic: 500 };
-const TEE_PATH = 'M90 20 L120 30 Q150 52 180 30 L210 20 L272 62 L246 102 L216 86 L216 272 L84 272 L84 86 L54 102 L28 62 Z';
-const TEE_COLORS = [['#ffffff','White'],['#e8e2d4','Bone'],['#c9b99d','Sand'],['#171714','Black'],['#2b3a55','Navy'],['#5a6b4b','Olive'],['#8c3a32','Brick'],['#b8a78e','Oat'],['#9cc3d8','Sky'],['#e0a43a','Amber']];
-const TEE_FONTS = [['Serif',"'Playfair Display',serif"],['Sans',"'DM Sans',sans-serif"],['Mono',"monospace"],['Italic',"Georgia,serif"]];
-const GFX = ['None','Star','Bolt','Heart','Sun','Peak'];
-function Glyph({ k, fill }) {
-  if (k === 'Star') return <polygon points="150,92 160,118 188,118 166,134 174,160 150,144 126,160 134,134 112,118 140,118" fill={fill} />;
-  if (k === 'Bolt') return <polygon points="156,88 126,132 148,132 142,164 176,116 152,116" fill={fill} />;
-  if (k === 'Heart') return <path d="M150 160 C110 134 118 98 142 102 C148 103 150 108 150 108 C150 108 152 103 158 102 C182 98 190 134 150 160Z" fill={fill} />;
-  if (k === 'Sun') return <g fill={fill} stroke={fill}><circle cx="150" cy="126" r="16"/>{[0,45,90,135,180,225,270,315].map(a => <line key={a} x1={150 + Math.cos(a * Math.PI / 180) * 24} y1={126 + Math.sin(a * Math.PI / 180) * 24} x2={150 + Math.cos(a * Math.PI / 180) * 34} y2={126 + Math.sin(a * Math.PI / 180) * 34} strokeWidth="4" strokeLinecap="round"/>)}</g>;
-  if (k === 'Peak') return <g fill={fill}><polygon points="110,160 140,100 160,134 172,114 196,160"/></g>;
+// ===== Live design studio (v2: 3D stage, garment rail, custom logos / fonts / colours) =====
+const STUDIO = { text: 500, graphic: 500 };
+const GARMENTS = [
+  { id: 'classic', name: 'Classic Tee', price: 4500, path: 'M90 20 L120 30 Q150 52 180 30 L210 20 L272 62 L246 102 L216 86 L216 272 L84 272 L84 86 L54 102 L28 62 Z', collar: 'M120 30 Q150 58 180 30' },
+  { id: 'oversized', name: 'Oversized Tee', price: 4500, path: 'M76 22 L118 32 Q150 54 182 32 L224 22 L294 78 L264 122 L228 100 L236 278 L64 278 L72 100 L36 122 L6 78 Z', collar: 'M118 32 Q150 60 182 32' },
+  { id: 'vneck', name: 'V-Neck', price: 4500, path: 'M90 20 L120 30 L150 80 L180 30 L210 20 L272 62 L246 102 L216 86 L216 272 L84 272 L84 86 L54 102 L28 62 Z', collar: 'M120 30 L150 80 L180 30' },
+  { id: 'long', name: 'Long Sleeve', price: 4500, path: 'M92 22 L120 32 Q150 54 180 32 L208 22 L262 48 L296 246 L264 256 L226 122 L216 108 L216 272 L84 272 L84 108 L74 122 L36 256 L4 246 L38 48 Z', collar: 'M120 32 Q150 60 180 32' },
+  { id: 'tank', name: 'Tank Top', price: 4500, path: 'M106 22 L124 24 Q150 70 176 24 L194 22 L220 92 L216 128 L218 272 L82 272 L84 128 L80 92 Z', collar: 'M124 24 Q150 70 176 24' }
+];
+const SWATCHES = [['#ffffff','White'],['#e8e2d4','Bone'],['#c9b99d','Sand'],['#171714','Black'],['#2b3a55','Navy'],['#5a6b4b','Olive'],['#8c3a32','Brick'],['#b8a78e','Oat'],['#9cc3d8','Sky'],['#e0a43a','Amber']];
+const FONT_LIST = ['Playfair Display','DM Sans','Bebas Neue','Anton','Oswald','Montserrat','Poppins','Raleway','Lobster','Pacifico','Dancing Script','Great Vibes','Satisfy','Caveat','Permanent Marker','Bangers','Righteous','Orbitron','Press Start 2P','Special Elite','Cinzel','Abril Fatface','Archivo Black','Black Ops One','Bungee','Lilita One','Monoton','Rubik Mono One','Shrikhand','Syne','Space Mono','Playball','Yellowtail','Sacramento','Alfa Slab One','Chakra Petch','Audiowide','Creepster','Cormorant Garamond','Josefin Sans','Lora','Merriweather','Roboto Slab','Amatic SC','Indie Flower','Gloria Hallelujah','Rock Salt','Russo One','Staatliches','Teko','Titan One','Ultra','Zilla Slab','Noto Nastaliq Urdu','Aref Ruqaa','Amiri','Lateef'];
+const SYS_FONTS = ['Arial','Georgia','Impact','Courier New','Times New Roman','Verdana'];
+const SHAPES = ['Star','Bolt','Heart','Sun','Peak','Circle','Ring','Diamond','Triangle','Cross','Wave','Arrow'];
+const hexOk = h => /^#[0-9a-f]{6}$/i.test(h);
+const lumOf = hex => { const h = hex.replace('#', ''); return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000; };
+const mixWhite = (hex, t) => { const h = hex.replace('#', ''); const c = i => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - t) + 255 * t).toString(16).padStart(2, '0'); return '#' + c(0) + c(2) + c(4); };
+const rgbOf = hex => { const h = hex.replace('#', ''); return parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16); };
+let LID = 1;
+const nid = () => 'L' + (LID++) + Date.now().toString(36).slice(-3);
+const fontCss = f => '"' + f + '", sans-serif';
+const loadFont = (name, cb) => {
+  const id = 'gf-' + name.replace(/\s+/g, '-');
+  if (document.getElementById(id)) { cb && cb(true); return; }
+  const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(name).replace(/%20/g, '+') + '&display=swap';
+  l.onload = () => cb && cb(true); l.onerror = () => { l.remove(); cb && cb(false); };
+  document.head.appendChild(l);
+};
+function ShapeGlyph({ k, fill }) {
+  const st = { fill, stroke: 'none' };
+  if (k === 'Star') return <polygon style={st} points="0,-30 8.8,-12 28.5,-9.3 14.2,4.6 17.6,24.3 0,15 -17.6,24.3 -14.2,4.6 -28.5,-9.3 -8.8,-12" />;
+  if (k === 'Bolt') return <polygon style={st} points="6,-32 -16,4 -2,4 -8,32 18,-8 2,-8" />;
+  if (k === 'Heart') return <path style={st} d="M0 26 C-34 2 -26 -28 -8 -24 C-3 -23 0 -18 0 -18 C0 -18 3 -23 8 -24 C26 -28 34 2 0 26Z" />;
+  if (k === 'Sun') return <g><circle r="12" style={st} />{[0, 45, 90, 135, 180, 225, 270, 315].map(a => <line key={a} x1={Math.cos(a * Math.PI / 180) * 19} y1={Math.sin(a * Math.PI / 180) * 19} x2={Math.cos(a * Math.PI / 180) * 30} y2={Math.sin(a * Math.PI / 180) * 30} stroke={fill} strokeWidth="4" strokeLinecap="round" />)}</g>;
+  if (k === 'Peak') return <polygon style={st} points="-30,22 -6,-18 8,4 18,-10 34,22" />;
+  if (k === 'Circle') return <circle r="26" style={st} />;
+  if (k === 'Ring') return <circle r="22" fill="none" stroke={fill} strokeWidth="7" />;
+  if (k === 'Diamond') return <polygon style={st} points="0,-30 24,0 0,30 -24,0" />;
+  if (k === 'Triangle') return <polygon style={st} points="0,-28 28,22 -28,22" />;
+  if (k === 'Cross') return <polygon style={st} points="-8,-28 8,-28 8,-8 28,-8 28,8 8,8 8,28 -8,28 -8,8 -28,8 -28,-8 -8,-8" />;
+  if (k === 'Wave') return <path d="M-30 0 Q-20 -14 -10 0 T10 0 T30 0" fill="none" stroke={fill} strokeWidth="6" strokeLinecap="round" />;
+  if (k === 'Arrow') return <polygon style={st} points="-30,-6 6,-6 6,-18 30,0 6,18 6,6 -30,6" />;
   return null;
 }
-function DesignStudio({ money, notify }) {
-  const [color, setColor] = useState(TEE_COLORS[3]);
-  const [text, setText] = useState('QORVÉLI');
-  const [font, setFont] = useState(TEE_FONTS[0]);
-  const [gfx, setGfx] = useState('Star');
-  const [size, setSize] = useState('M');
-  const [view, setView] = useState('Front');
-  const [tab, setTab] = useState('Colour');
-  const hex = color[0].replace('#', '');
-  const lum = (parseInt(hex.slice(0, 2), 16) * 299 + parseInt(hex.slice(2, 4), 16) * 587 + parseInt(hex.slice(4, 6), 16) * 114) / 1000;
-  const ink = lum > 140 ? '#171714' : '#f4f1ea';
-  const total = STUDIO.base + (text.trim() ? STUDIO.text : 0) + (gfx !== 'None' ? STUDIO.graphic : 0);
-  const fs = Math.max(14, Math.min(34, 250 / Math.max(6, text.length)));
-  const request = () => {
-    const msg = 'Custom tee request — colour: ' + color[1] + ', size: ' + size + ', text: ' + (text.trim() || 'none') + ' (' + font[0] + '), graphic: ' + gfx + '. Estimated ' + money(total) + '.';
-    if (CONTACT.whatsapp) window.open('https://wa.me/' + CONTACT.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-    else notify('Custom orders open soon. Your design: ' + color[1] + ' tee, size ' + size + ', ' + money(total) + '.');
+function LayerBody({ L, pid }) {
+  if (L.kind === 'img') return <image href={L.src} x={-L.w / 2} y={-L.h / 2} width={L.w} height={L.h} opacity={L.opacity} preserveAspectRatio="xMidYMid meet" />;
+  if (L.kind === 'shape') return <g opacity={L.opacity}><ShapeGlyph k={L.shape} fill={L.color} /></g>;
+  const lines = L.text.split('\n');
+  const st = { fontFamily: fontCss(L.font), fontSize: L.size, fontWeight: L.bold ? 700 : 400, fontStyle: L.italic ? 'italic' : 'normal', letterSpacing: L.spacing, textDecoration: L.underline ? 'underline' : 'none', paintOrder: 'stroke', filter: L.shadow ? 'drop-shadow(1.5px 2px 1.5px rgba(0,0,0,.55))' : 'none' };
+  const common = { fill: L.color, stroke: L.outline ? L.outlineColor : 'none', strokeWidth: L.outline, strokeLinejoin: 'round', opacity: L.opacity, style: st, textAnchor: 'middle' };
+  if (L.arc && lines.length === 1) {
+    const r = Math.max(46, 9000 / Math.abs(L.arc)); const up = L.arc > 0;
+    const d = up ? 'M ' + (-r) + ' 0 A ' + r + ' ' + r + ' 0 0 1 ' + r + ' 0' : 'M ' + (-r) + ' 0 A ' + r + ' ' + r + ' 0 0 0 ' + r + ' 0';
+    return <g transform={'translate(0 ' + (up ? r : -r) + ')'}><defs><path id={pid} d={d} /></defs><text {...common}><textPath href={'#' + pid} startOffset="50%">{lines[0]}</textPath></text></g>;
+  }
+  return <text {...common} dominantBaseline="central">{lines.map((ln, i) => <tspan key={i} x="0" y={(i - (lines.length - 1) / 2) * L.size * 1.15}>{ln || ' '}</tspan>)}</text>;
+}
+// One printable face (front or back) of the garment
+function Face({ side, garment, color, layers, selId, editable, onSelect, onPatch, svgRef, tick }) {
+  const [box, setBox] = useState(null);
+  const sel = layers.find(l => l.id === selId && l.side === side);
+  useLayoutEffect(() => {
+    if (!sel || !svgRef.current) { setBox(null); return; }
+    const el = svgRef.current.querySelector('[data-lid="' + sel.id + '"]');
+    if (el) { try { const b = el.getBBox(); setBox({ x: b.x, y: b.y, w: b.width, h: b.height }); } catch (e) {} }
+  }, [sel, tick]);
+  const toWorld = ev => { const r = svgRef.current.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 300, (ev.clientY - r.top) / r.height * 300]; };
+  const listen = mv => { const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); };
+  const startMove = (e, L) => {
+    if (!editable) return;
+    e.stopPropagation(); onSelect(L.id);
+    const k = 300 / svgRef.current.getBoundingClientRect().width; const sx = e.clientX, sy = e.clientY, ox = L.x, oy = L.y;
+    listen(ev => onPatch(L.id, { x: Math.max(0, Math.min(300, ox + (ev.clientX - sx) * k)), y: Math.max(0, Math.min(300, oy + (ev.clientY - sy) * k)) }));
   };
-  return <section className="studio" style={{ '--tee': color[0] }}>
+  const startScale = e => {
+    e.stopPropagation(); const cd = Math.hypot(box.x + box.w + 4, box.y + box.h + 4) || 1; const id = sel.id, cx = sel.x, cy = sel.y;
+    listen(ev => { const [px, py] = toWorld(ev); onPatch(id, { s: Math.max(0.15, Math.min(6, Math.hypot(px - cx, py - cy) / cd)) }); });
+  };
+  const startRot = e => {
+    e.stopPropagation(); const phi = Math.atan2(box.y - 18 / sel.s, box.x + box.w / 2); const id = sel.id, cx = sel.x, cy = sel.y;
+    listen(ev => { const [px, py] = toWorld(ev); let a = (Math.atan2(py - cy, px - cx) - phi) * 180 / Math.PI; a = ((a + 540) % 360) - 180; onPatch(id, { rot: Math.round(a) }); });
+  };
+  const tf = L => 'translate(' + L.x + ' ' + L.y + ') rotate(' + L.rot + ') scale(' + L.s + ')';
+  return <svg ref={svgRef} className="ls-svg" viewBox="0 0 300 300">
+    <defs>
+      <clipPath id={'cp-' + side}><path d={garment.path} /></clipPath>
+      <linearGradient id={'sh-' + side} x1="0" x2="1"><stop offset="0" stopColor="#000" stopOpacity=".22" /><stop offset=".5" stopColor="#fff" stopOpacity=".1" /><stop offset="1" stopColor="#000" stopOpacity=".26" /></linearGradient>
+    </defs>
+    <path d={garment.path} fill={color} />
+    <g clipPath={'url(#cp-' + side + ')'}>
+      {layers.filter(l => l.side === side).map(L => <g key={L.id} transform={tf(L)} style={{ cursor: editable ? 'move' : 'default' }} onPointerDown={e => startMove(e, L)}>
+        <g data-lid={L.id}><LayerBody L={L} pid={'arc-' + side + L.id} /></g>
+        {sel && sel.id === L.id && box && <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="transparent" />}
+      </g>)}
+    </g>
+    <path d={garment.path} fill={'url(#sh-' + side + ')'} pointerEvents="none" />
+    <path d={garment.collar} fill="none" stroke={lumOf(color) > 140 ? '#000' : '#fff'} strokeOpacity=".22" strokeWidth="4" pointerEvents="none" />
+    {editable && sel && box && <g transform={tf(sel)}>
+      <rect x={box.x - 4} y={box.y - 4} width={box.w + 8} height={box.h + 8} fill="none" stroke="#f0d58a" strokeWidth={1.2 / sel.s} strokeDasharray={(4 / sel.s) + ' ' + (3 / sel.s)} pointerEvents="none" />
+      <line x1={box.x + box.w / 2} y1={box.y - 4} x2={box.x + box.w / 2} y2={box.y - 18 / sel.s} stroke="#f0d58a" strokeWidth={1 / sel.s} pointerEvents="none" />
+      <circle cx={box.x + box.w / 2} cy={box.y - 18 / sel.s} r={5.5 / sel.s} fill="#f0d58a" style={{ cursor: 'grab' }} onPointerDown={startRot} />
+      <circle cx={box.x + box.w + 4} cy={box.y + box.h + 4} r={6 / sel.s} fill="#fff" stroke="#f0d58a" strokeWidth={1.6 / sel.s} style={{ cursor: 'nwse-resize' }} onPointerDown={startScale} />
+    </g>}
+  </svg>;
+}
+function Slider({ label, value, min, max, step = 1, onChange, unit = '' }) {
+  return <label className="ls-sl"><span>{label}</span><input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /><b>{Math.round(value * 10) / 10}{unit}</b></label>;
+}
+function ColorField({ value, onChange, label }) {
+  const [txt, setTxt] = useState(value);
+  useEffect(() => { setTxt(value); }, [value]);
+  return <div className="ls-cf">{label && <span>{label}</span>}<label className="ls-rainbow"><input type="color" value={value} onChange={e => onChange(e.target.value)} /></label><input className="ls-hex" value={txt} maxLength={7} onChange={e => { setTxt(e.target.value); const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; if (hexOk(v)) onChange(v.toLowerCase()); }} /></div>;
+}
+function DesignStudio({ money, notify }) {
+  const [gid, setGid] = useState('classic');
+  const [color, setColor] = useState('#171714');
+  const [customs, setCustoms] = useState([]);
+  const [layers, setLayers] = useState(() => [
+    { id: nid(), side: 'front', kind: 'text', x: 150, y: 178, rot: 0, s: 1, text: 'QORVÉLI', font: 'Playfair Display', size: 30, color: '#f4f1ea', bold: true, italic: false, underline: false, spacing: 2, outline: 0, outlineColor: '#000000', shadow: false, opacity: 1, arc: 0 },
+    { id: nid(), side: 'front', kind: 'shape', x: 150, y: 120, rot: 0, s: 1, shape: 'Star', color: '#f0d58a', opacity: 1 }
+  ]);
+  const [selId, setSelId] = useState(null);
+  const [tab, setTab] = useState('Colour');
+  const [size, setSize] = useState('M');
+  const [qty, setQty] = useState(1);
+  const [mode, setMode] = useState('front');
+  const [side, setSide] = useState('front');
+  const [settled, setSettled] = useState(true);
+  const [fq, setFq] = useState('');
+  const [gfont, setGfont] = useState('');
+  const [gmsg, setGmsg] = useState('');
+  const [tick, setTick] = useState(0);
+  const [drop, setDrop] = useState(false);
+  const garment = GARMENTS.find(g => g.id === gid);
+  const spinRef = useRef(null), fRef = useRef(null), bRef = useRef(null), fileRef = useRef(null), fontsOn = useRef(false);
+  const R = useRef({ y: 0, vel: 0, auto: false, drag: false, target: null, settled: true, side: 'front' });
+
+  useEffect(() => {
+    let raf;
+    const loop = () => {
+      const r = R.current;
+      if (!r.drag) {
+        if (r.auto) r.y += 0.7;
+        else if (Math.abs(r.vel) > 0.05) { r.y += r.vel; r.vel *= 0.93; }
+        else { r.vel = 0; const t = r.target != null ? r.target : Math.round(r.y / 180) * 180; const d = t - r.y; r.y = Math.abs(d) < 0.05 ? t : r.y + d * 0.14; }
+      }
+      if (spinRef.current) spinRef.current.style.transform = 'rotateY(' + r.y + 'deg)';
+      const ang = ((r.y % 360) + 360) % 360;
+      const sd = (ang < 90 || ang > 270) ? 'front' : 'back';
+      const near = Math.min(ang % 180, 180 - (ang % 180)) < 5;
+      const st = !r.auto && !r.drag && Math.abs(r.vel) < 0.05 && near;
+      if (st !== r.settled) { r.settled = st; setSettled(st); }
+      if (sd !== r.side) { r.side = sd; setSide(sd); }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  useEffect(() => { if (settled && mode !== '360') setMode(side); }, [settled, side]);
+  useEffect(() => {
+    const k = e => { if ((e.key === 'Delete' || e.key === 'Backspace') && selId && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { setLayers(ls => ls.filter(l => l.id !== selId)); setSelId(null); } };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [selId]);
+  useEffect(() => {
+    if (tab === 'Text' && !fontsOn.current) { fontsOn.current = true; FONT_LIST.forEach(f => loadFont(f)); setTimeout(() => setTick(t => t + 1), 1500); }
+  }, [tab]);
+
+  const setView = m => {
+    const r = R.current; r.vel = 0;
+    if (m === '360') r.auto = true;
+    else { r.auto = false; r.target = m === 'front' ? Math.round(r.y / 360) * 360 : Math.round((r.y - 180) / 360) * 360 + 180; }
+    setMode(m);
+  };
+  const stageDown = e => {
+    const r = R.current; r.drag = true; r.target = null; r.vel = 0;
+    let lx = e.clientX; const sx = e.clientX, sy = e.clientY;
+    const mv = ev => { const dx = ev.clientX - lx; lx = ev.clientX; r.y += dx * 0.55; r.vel = dx * 0.55; };
+    const up = ev => { r.drag = false; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) setSelId(null); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  };
+  const patch = (id, p) => setLayers(ls => ls.map(l => l.id === id ? { ...l, ...p } : l));
+  const sel = layers.find(l => l.id === selId);
+  const curSide = () => R.current.side;
+  const ink = lumOf(color) > 140 ? '#171714' : '#f4f1ea';
+  const addText = () => {
+    if (mode === '360') setView(curSide());
+    const L = { id: nid(), side: curSide(), kind: 'text', x: 150, y: 150, rot: 0, s: 1, text: 'YOUR TEXT', font: 'Bebas Neue', size: 34, color: ink, bold: false, italic: false, underline: false, spacing: 1, outline: 0, outlineColor: '#000000', shadow: false, opacity: 1, arc: 0 };
+    setLayers(ls => [...ls, L]); setSelId(L.id); setTab('Text');
+  };
+  const addShape = k => { if (mode === '360') setView(curSide()); const L = { id: nid(), side: curSide(), kind: 'shape', x: 150, y: 140, rot: 0, s: 1, shape: k, color: ink, opacity: 1 }; setLayers(ls => [...ls, L]); setSelId(L.id); };
+  const addImage = file => {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { notify('Please choose an image file (PNG, JPG, SVG, WEBP).'); return; }
+    if (file.size > 6 * 1024 * 1024) { notify('That image is larger than 6 MB. Please use a smaller file.'); return; }
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => { const w = 100, h = Math.max(10, w * (im.naturalHeight || 100) / (im.naturalWidth || 100)); if (mode === '360') setView(curSide()); const L = { id: nid(), side: curSide(), kind: 'img', x: 150, y: 150, rot: 0, s: 1, src: fr.result, w, h, opacity: 1, name: file.name }; setLayers(ls => [...ls, L]); setSelId(L.id); setTab('Graphics'); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  };
+  const dup = id => { const L = layers.find(l => l.id === id); if (!L) return; const c = { ...L, id: nid(), x: Math.min(290, L.x + 12), y: Math.min(290, L.y + 12) }; setLayers(ls => [...ls, c]); setSelId(c.id); };
+  const del = id => { setLayers(ls => ls.filter(l => l.id !== id)); setSelId(null); };
+  const move = (id, d) => setLayers(ls => { const i = ls.findIndex(l => l.id === id); const j = i + d; if (j < 0 || j >= ls.length) return ls; const c = [...ls]; [c[i], c[j]] = [c[j], c[i]]; return c; });
+  const pushCustom = c => { if (hexOk(c) && !SWATCHES.some(s => s[0] === c)) setCustoms(cs => [c, ...cs.filter(x => x !== c)].slice(0, 12)); };
+  const addGoogleFont = () => {
+    const n = gfont.trim(); if (!n) return; setGmsg('Loading…');
+    loadFont(n, ok => { if (ok) { setGmsg('Added “' + n + '”'); if (sel && sel.kind === 'text') patch(sel.id, { font: n }); setTick(t => t + 1); } else setGmsg('Font not found on Google Fonts.'); });
+  };
+  const onDropFile = e => { e.preventDefault(); setDrop(false); addImage(e.dataTransfer.files && e.dataTransfer.files[0]); };
+  const reset = () => { setGid('classic'); setColor('#171714'); setLayers([]); setSelId(null); setSize('M'); setQty(1); setView('front'); };
+  const texts = layers.filter(l => l.kind === 'text' && l.text.trim()).length;
+  const gfx = layers.filter(l => l.kind !== 'text').length;
+  const unit = garment.price + texts * STUDIO.text + gfx * STUDIO.graphic;
+  const total = unit * qty;
+  const request = () => {
+    const parts = layers.map(l => l.kind === 'text' ? ('Text "' + l.text.replace(/\n/g, ' ') + '" (' + l.font + ', ' + l.side + ')') : l.kind === 'img' ? ('Uploaded logo ' + (l.name || '') + ' (' + l.side + ')') : (l.shape + ' graphic (' + l.side + ')'));
+    const msg = 'Custom design request — ' + garment.name + ', colour ' + color + ', size ' + size + ', qty ' + qty + '. ' + (parts.length ? parts.join('; ') + '. ' : '') + 'Estimated ' + money(total) + '.' + (layers.some(l => l.kind === 'img') ? ' I will send my logo file in this chat.' : '');
+    if (CONTACT.whatsapp) window.open('https://wa.me/' + CONTACT.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    else notify('Custom orders open soon. Design noted: ' + garment.name + ', ' + size + ', ' + money(total) + '.');
+  };
+  const lum = lumOf(color);
+  const glow = lum < 70 ? '#f0d58a' : mixWhite(color, 0.3);
+  const mist = lum < 60 ? '#39406a' : color;
+  const faceProps = { garment, color, layers, selId, onSelect: setSelId, onPatch: patch, tick };
+  const fl = fq.trim().toLowerCase();
+  const allFonts = [...FONT_LIST, ...SYS_FONTS].filter(f => !fl || f.toLowerCase().includes(fl));
+  const extraFonts = []; // custom google fonts are selected directly after adding
+  return <section className="studio" style={{ '--tee': mist, '--glow': glow, '--beam': rgbOf(lum < 70 ? '#f0d58a' : color) }}>
     <div className="studio-mist"></div>
     <div className="studio-left">
       <p className="studio-kicker">✦ LIVE DESIGN STUDIO</p>
       <h2>Your piece,<br/><i>made yours.</i></h2>
-      <div className="studio-views">{['Front', 'Back', '360°'].map(v => <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v}</button>)}</div>
-      <div className={'tee-stage' + (view === '360°' ? ' spin' : '')}>
-        <svg className="tee-svg" viewBox="0 0 300 290" role="img" aria-label="T-shirt preview">
-          <defs><linearGradient id="teeShade" x1="0" x2="1"><stop offset="0" stopColor="#000" stopOpacity=".2"/><stop offset=".5" stopColor="#fff" stopOpacity=".1"/><stop offset="1" stopColor="#000" stopOpacity=".24"/></linearGradient></defs>
-          <path d={TEE_PATH} fill={color[0]} /><path d={TEE_PATH} fill="url(#teeShade)" />
-          <path d="M120 30 Q150 58 180 30" fill="none" stroke={ink} strokeOpacity=".25" strokeWidth="4" />
-          {view === 'Back' ? <text x="150" y="62" textAnchor="middle" fontSize="9" letterSpacing="3" fill={ink} opacity=".7">QORVÉLI</text> : <g>
-            <Glyph k={gfx} fill={ink} />
-            {text.trim() && <text x="150" y="198" textAnchor="middle" fontSize={fs} fill={ink} style={{ fontFamily: font[1], fontWeight: 600 }}>{text}</text>}
-          </g>}
-        </svg>
-        <div className="tee-ring"></div>
+      <div className="studio-views">{[['front', 'Front'], ['back', 'Back'], ['360', '360°']].map(v => <button key={v[0]} className={mode === v[0] ? 'on' : ''} onClick={() => setView(v[0])}>{v[1]}</button>)}</div>
+      <div className="ls-stage" onPointerDown={stageDown}>
+        <div className="ls-beam"></div>
+        <svg className="ls-hanger" width="60" height="64" viewBox="0 0 60 64" fill="none" stroke="#cfcabf" strokeWidth="2"><path d="M30 0 V16 M30 16 c0-6 8-6 8 0 s-6 5-8 9 L6 46 h48 L30 25"/></svg>
+        <div className="ls-float"><div className="ls-persp"><div className="ls-spin" ref={spinRef}>
+          <div className={'ls-face f' + (side === 'front' ? '' : ' off')}><Face side="front" svgRef={fRef} editable={settled && side === 'front'} {...faceProps} /></div>
+          <div className={'ls-face b' + (side === 'back' ? '' : ' off')}><Face side="back" svgRef={bRef} editable={settled && side === 'back'} {...faceProps} /></div>
+        </div></div></div>
+        <div className="ls-ring"></div>
+        <div className="ls-hint">{mode === '360' ? 'AUTO-ROTATING · DRAG TO TAKE CONTROL' : settled ? 'DRAG THE SHIRT TO ROTATE · DRAG A DESIGN TO MOVE IT' : 'DRAG TO ROTATE'}</div>
       </div>
+      <div className="ls-rail"><small>THE RAIL</small><div>{GARMENTS.map(g => <button key={g.id} className={gid === g.id ? 'on' : ''} onClick={() => setGid(g.id)}>
+        <svg viewBox="0 0 300 300"><path d={g.path} fill={color} stroke={lum < 60 ? '#ffffff55' : '#00000033'} strokeWidth="6" /></svg><b>{g.name}</b><span>{money(g.price)}</span></button>)}</div></div>
     </div>
     <div className="studio-panel">
-      <h3>Classic Tee</h3><small>Heavyweight cotton · regular fit (sample piece)</small>
-      <div className="sp-tabs">{['Colour', 'Text', 'Graphic', 'Size'].map(t => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
-      <div className="sp-body">
-        {tab === 'Colour' && <div className="sw-grid">{TEE_COLORS.map(c => <button key={c[0]} className={color[0] === c[0] ? 'on' : ''} style={{ background: c[0] }} title={c[1]} onClick={() => setColor(c)} aria-label={c[1]}></button>)}</div>}
-        {tab === 'Text' && <><input value={text} maxLength={18} onChange={e => setText(e.target.value)} placeholder="Your text" /><div className="font-row">{TEE_FONTS.map(f => <button key={f[0]} className={font[0] === f[0] ? 'on' : ''} style={{ fontFamily: f[1] }} onClick={() => setFont(f)}>{f[0]}</button>)}</div></>}
-        {tab === 'Graphic' && <div className="gfx-row">{GFX.map(g => <button key={g} className={gfx === g ? 'on' : ''} onClick={() => setGfx(g)}>{g}</button>)}</div>}
-        {tab === 'Size' && <div className="gfx-row">{['XS', 'S', 'M', 'L', 'XL'].map(s => <button key={s} className={size === s ? 'on' : ''} onClick={() => setSize(s)}>{s}</button>)}</div>}
+      <h3>{garment.name}</h3><small>Custom printed · made to order (sample piece)</small>
+      <div className="sp-tabs">{['Colour', 'Text', 'Graphics', 'Layers', 'Size'].map(t => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
+      <div className="sp-scroll">
+        {tab === 'Colour' && <>
+          <p className="ls-lab">FABRIC COLOUR</p>
+          <div className="sw-grid">{SWATCHES.map(c => <button key={c[0]} className={color === c[0] ? 'on' : ''} style={{ background: c[0] }} title={c[1]} onClick={() => setColor(c[0])} aria-label={c[1]}></button>)}</div>
+          <p className="ls-lab">CUSTOM COLOUR — PICK ANY</p>
+          <ColorField value={color} onChange={setColor} />
+          <button className="ls-mini" onClick={() => pushCustom(color)}>＋ Save this colour</button>
+          {customs.length > 0 && <div className="sw-grid cust">{customs.map(c => <button key={c} className={color === c ? 'on' : ''} style={{ background: c }} onClick={() => setColor(c)} aria-label={c}></button>)}</div>}
+        </>}
+        {tab === 'Text' && <>
+          <button className="ls-add" onClick={addText}>＋ ADD TEXT</button>
+          {sel && sel.kind === 'text' ? <>
+            <textarea className="ls-ta" rows={2} value={sel.text} onChange={e => patch(sel.id, { text: e.target.value })} placeholder="Type your text (Enter = new line)" />
+            <div className="ls-tog">{[['bold', 'B'], ['italic', 'I'], ['underline', 'U'], ['shadow', 'Shadow']].map(([k, t]) => <button key={k} className={sel[k] ? 'on' : ''} onClick={() => patch(sel.id, { [k]: !sel[k] })} style={k === 'bold' ? { fontWeight: 800 } : k === 'italic' ? { fontStyle: 'italic' } : k === 'underline' ? { textDecoration: 'underline' } : {}}>{t}</button>)}</div>
+            <ColorField label="Text colour" value={sel.color} onChange={c => patch(sel.id, { color: c })} />
+            <Slider label="Size" value={sel.size} min={10} max={100} onChange={v => patch(sel.id, { size: v })} />
+            <Slider label="Spacing" value={sel.spacing} min={-2} max={20} onChange={v => patch(sel.id, { spacing: v })} />
+            <Slider label="Curve" value={sel.arc} min={-100} max={100} onChange={v => patch(sel.id, { arc: v })} />
+            <Slider label="Rotate" value={sel.rot} min={-180} max={180} onChange={v => patch(sel.id, { rot: v })} unit="°" />
+            <Slider label="Opacity" value={sel.opacity} min={0.1} max={1} step={0.05} onChange={v => patch(sel.id, { opacity: v })} />
+            <Slider label="Outline" value={sel.outline} min={0} max={6} step={0.5} onChange={v => patch(sel.id, { outline: v })} />
+            {sel.outline > 0 && <ColorField label="Outline colour" value={sel.outlineColor} onChange={c => patch(sel.id, { outlineColor: c })} />}
+            <p className="ls-lab">FONT — {sel.font}</p>
+            <input className="ls-search" placeholder={'Search ' + (FONT_LIST.length + SYS_FONTS.length) + ' fonts…'} value={fq} onChange={e => setFq(e.target.value)} />
+            <div className="ls-fonts">{allFonts.map(f => <button key={f} className={sel.font === f ? 'on' : ''} style={{ fontFamily: fontCss(f) }} onClick={() => patch(sel.id, { font: f })}>{f}</button>)}</div>
+            <p className="ls-lab">ANY OTHER GOOGLE FONT</p>
+            <div className="ls-gf"><input placeholder="e.g. Kaushan Script" value={gfont} onChange={e => setGfont(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addGoogleFont(); }} /><button onClick={addGoogleFont}>ADD</button></div>
+            {gmsg && <small className="ls-gm">{gmsg}</small>}
+            <div className="ls-row2"><button onClick={() => dup(sel.id)}>Duplicate</button><button className="danger" onClick={() => del(sel.id)}>Delete</button></div>
+          </> : <p className="ls-empty">Tap <b>ADD TEXT</b>, or tap any text on the shirt to edit it. Drag it to move; use the round handles to turn and resize.</p>}
+        </>}
+        {tab === 'Graphics' && <>
+          <div className={'ls-drop' + (drop ? ' on' : '')} onDragOver={e => { e.preventDefault(); setDrop(true); }} onDragLeave={() => setDrop(false)} onDrop={onDropFile} onClick={() => fileRef.current && fileRef.current.click()}>
+            <b>⬆ Upload your own logo or design</b><span>PNG, JPG, SVG or WEBP · tap or drag a file here</span>
+            <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => { addImage(e.target.files[0]); e.target.value = ''; }} />
+          </div>
+          <p className="ls-lab">SHAPES &amp; ICONS</p>
+          <div className="ls-shapes">{SHAPES.map(k => <button key={k} onClick={() => addShape(k)} title={k}><svg viewBox="-36 -36 72 72" width="34" height="34"><ShapeGlyph k={k} fill="#f4f1ea" /></svg></button>)}</div>
+          {sel && sel.kind !== 'text' ? <>
+            <p className="ls-lab">EDIT SELECTED {sel.kind === 'img' ? 'IMAGE' : 'SHAPE'}</p>
+            {sel.kind === 'shape' && <ColorField label="Colour" value={sel.color} onChange={c => patch(sel.id, { color: c })} />}
+            <Slider label="Size" value={sel.s} min={0.15} max={5} step={0.05} onChange={v => patch(sel.id, { s: v })} unit="×" />
+            <Slider label="Rotate" value={sel.rot} min={-180} max={180} onChange={v => patch(sel.id, { rot: v })} unit="°" />
+            <Slider label="Opacity" value={sel.opacity} min={0.1} max={1} step={0.05} onChange={v => patch(sel.id, { opacity: v })} />
+            <div className="ls-row2"><button onClick={() => dup(sel.id)}>Duplicate</button><button className="danger" onClick={() => del(sel.id)}>Delete</button></div>
+          </> : <p className="ls-empty">Your uploaded logo stays on this device and is only used for this preview.</p>}
+        </>}
+        {tab === 'Layers' && (layers.length ? <div className="ls-layers">{[...layers].reverse().map(L => <div key={L.id} className={'ls-ly' + (selId === L.id ? ' on' : '')} onClick={() => { setSelId(L.id); if (L.side !== side) setView(L.side); }}>
+          <span className="ls-ic">{L.kind === 'text' ? 'T' : L.kind === 'img' ? '▣' : '✦'}</span><span className="ls-nm">{L.kind === 'text' ? (L.text.split('\n')[0] || 'Text') : L.kind === 'img' ? (L.name || 'Image') : L.shape}<small>{L.side}</small></span>
+          <button onClick={e => { e.stopPropagation(); move(L.id, 1); }} aria-label="Bring forward">↑</button><button onClick={e => { e.stopPropagation(); move(L.id, -1); }} aria-label="Send back">↓</button><button onClick={e => { e.stopPropagation(); dup(L.id); }} aria-label="Duplicate">⧉</button><button className="danger" onClick={e => { e.stopPropagation(); del(L.id); }} aria-label="Delete">✕</button>
+        </div>)}</div> : <p className="ls-empty">No designs yet. Add text, a shape, or upload your logo.</p>)}
+        {tab === 'Size' && <>
+          <p className="ls-lab">SIZE</p>
+          <div className="gfx-row">{['XS', 'S', 'M', 'L', 'XL', 'XXL'].map(s => <button key={s} className={size === s ? 'on' : ''} onClick={() => setSize(s)}>{s}</button>)}</div>
+          <p className="ls-lab">QUANTITY</p>
+          <div className="ls-qty"><button onClick={() => setQty(q => Math.max(1, q - 1))}>−</button><span>{qty}</span><button onClick={() => setQty(q => Math.min(99, q + 1))}>＋</button></div>
+        </>}
       </div>
-      <div className="sp-sum"><span>Base tee</span><b>{money(STUDIO.base)}</b></div>
-      <div className="sp-sum"><span>Custom text</span><b>{text.trim() ? money(STUDIO.text) : '—'}</b></div>
-      <div className="sp-sum"><span>Graphic</span><b>{gfx !== 'None' ? money(STUDIO.graphic) : '—'}</b></div>
+      <div className="sp-sum"><span>{garment.name}</span><b>{money(garment.price)}</b></div>
+      <div className="sp-sum"><span>Custom text × {texts}</span><b>{texts ? money(texts * STUDIO.text) : '—'}</b></div>
+      <div className="sp-sum"><span>Graphics / logos × {gfx}</span><b>{gfx ? money(gfx * STUDIO.graphic) : '—'}</b></div>
+      {qty > 1 && <div className="sp-sum"><span>Quantity</span><b>× {qty}</b></div>}
       <div className="sp-total"><span>Estimated total</span><b>{money(total)}</b></div>
-      <div className="sp-act"><button className="sp-reset" onClick={() => { setColor(TEE_COLORS[3]); setText('QORVÉLI'); setGfx('Star'); setSize('M'); setFont(TEE_FONTS[0]); }}>Reset</button><button className="sp-req" onClick={request}>REQUEST THIS DESIGN ↗</button></div>
+      <div className="sp-act"><button className="sp-reset" onClick={reset}>Reset</button><button className="sp-req" onClick={request}>REQUEST THIS DESIGN ↗</button></div>
     </div>
   </section>;
 }
