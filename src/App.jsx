@@ -11,6 +11,8 @@ const products = [
 // Fill these with your real links / details. Empty ones show "coming soon" to visitors.
 const SOCIAL = { instagram:'', whatsapp:'', messenger:'', tiktok:'', facebook:'' };
 const CONTACT = { address:'', email:'', phone:'', whatsapp:'' };
+// Add real customer reviews here to show the 'What shoppers say' strip: {name:'...', text:'...'}
+const REVIEWS = [];
 const money = n => 'Rs. ' + n.toLocaleString('en-PK');
 
 const seasonCss = `
@@ -191,50 +193,157 @@ const seasonCss = `
 .qfoot-bottom button{background:none;border:0;font-size:9px;letter-spacing:1.4px;color:#999;cursor:pointer}
 @media(max-width:860px){.qfoot-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.qfoot-grid{grid-template-columns:1fr}}
+
+/* QORVÉLI / TIK 1: ink-smoke opening */
+.smk{position:fixed;inset:0;z-index:9999;background:#050507;color:#f4f1ea;display:grid;place-items:center;overflow:hidden;transition:transform 1s cubic-bezier(.77,0,.18,1)}
+.smk-exit{transform:translateY(-100%)}
+.smk-clouds{position:absolute;inset:0;pointer-events:none}
+.cloud{position:absolute;width:56vmax;height:38vmax;border-radius:50%;filter:blur(70px);opacity:.62;mix-blend-mode:screen;translate:calc(var(--mx,0) * 90px) calc(var(--my,0) * 90px);animation:cloudDrift 16s ease-in-out infinite alternate}
+.cloud.c1{top:-14%;left:-12%;background:radial-gradient(circle,#7b3fe4,transparent 68%)}
+.cloud.c2{top:-18%;right:-12%;background:radial-gradient(circle,#2fd37a,transparent 68%);animation-duration:20s;animation-delay:-4s}
+.cloud.c3{bottom:-20%;left:16%;background:radial-gradient(circle,#e84c9c,transparent 68%);animation-duration:18s;animation-delay:-8s}
+.cloud.c4{bottom:-14%;right:-8%;background:radial-gradient(circle,#20b2c8,transparent 68%);animation-duration:22s;animation-delay:-2s}
+.cloud.c5{top:28%;left:34%;opacity:.3;background:radial-gradient(circle,#e0a43a,transparent 68%);animation-duration:24s}
+.cloud.c6{top:44%;left:-16%;opacity:.4;background:radial-gradient(circle,#b9b9b9,transparent 68%);animation-duration:19s;animation-delay:-10s}
+@keyframes cloudDrift{0%{transform:translate(0,0) rotate(0) scale(1)}100%{transform:translate(9vw,6vh) rotate(28deg) scale(1.18)}}
+.smk-copy{position:relative;text-align:center;padding:0 5%;max-width:1100px}
+.smk-eyebrow{font-size:10px;letter-spacing:4px;color:#a8d58a;margin:0 0 26px;opacity:0;animation:introFade .9s ease .2s forwards}
+.smk h1{font:500 clamp(44px,8.6vw,126px)/1 'Playfair Display',serif;letter-spacing:-.03em;margin:0}
+.smk h1 span{display:block;overflow:hidden;padding:.04em 0}
+.smk h1 b{display:block;font-weight:500;transform:translateY(112%);animation:introRise 1.1s cubic-bezier(.2,.8,.2,1) .35s forwards}
+.smk h1 span:nth-child(2) b{animation-delay:.55s}
+.smk h1 em{font-style:italic;color:#a8d58a}
+.smk-sub{font-size:13px;line-height:1.7;color:#cfcabf;margin:26px 0 34px;opacity:0;animation:introFade .9s ease 1.3s forwards}
+.smk-cta{display:flex;gap:22px;justify-content:center;align-items:center;flex-wrap:wrap;opacity:0;animation:introFade .9s ease 1.7s forwards}
+.smk-cta button{cursor:pointer;font:600 11px 'DM Sans',sans-serif;letter-spacing:2.4px;color:#e9f5de;background:rgba(168,213,138,.12);border:1px solid rgba(255,255,255,.3);padding:16px 28px;transition:background .3s}
+.smk-cta button:hover{background:rgba(168,213,138,.28)}
+.smk-cta button.ghost{background:none;border:0;padding:0;color:#bdb8ad;letter-spacing:1px;font-weight:500}
+.smk-foot{position:absolute;bottom:4vh;left:0;right:0;text-align:center;font-size:9px;letter-spacing:4px;color:#7d786d}
+/* TIK 5: gold progress */
+.gold-progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#b8964a,#f0d58a);z-index:400;pointer-events:none;transition:width .08s linear}
+/* TIK 4: winter focus carousel */
+.fc{padding:clamp(24px,4vw,50px) 4% 26px;transition:background-color 1s ease;position:relative;overflow:hidden}
+.fc-stage{position:relative;height:clamp(420px,68vh,640px)}
+.fc-title{position:absolute;left:0;top:4%;z-index:1;max-width:46%}
+.fc-title p{font-size:10px;letter-spacing:3px;color:#555;margin:0 0 14px}
+.fc-title h2{font:italic 400 clamp(48px,8vw,128px)/.92 'Playfair Display',serif;letter-spacing:-.03em;margin:0;color:#1b1a18}
+.fc-title span{display:block;font-size:12px;color:#555;margin:18px 0 18px}
+.fc-title button{background:#171614;color:#fff;border:0;padding:14px 22px;font-size:10px;letter-spacing:2px;cursor:pointer;border-radius:30px}
+.fc-slot{position:absolute;bottom:0;width:clamp(150px,21vw,300px);height:78%;border:0;padding:0;cursor:pointer;background:none;transform-origin:bottom center;transition:left .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),opacity .7s,filter .7s}
+.fc-slot img{width:100%;height:100%;object-fit:cover;border-radius:14px;box-shadow:0 24px 50px rgba(0,0,0,.2);background:#d9d4c8;pointer-events:none}
+.fc-o0{left:50%;transform:translateX(-50%) scale(1.22);z-index:4}
+.fc-o1{left:73%;transform:translateX(-50%) scale(.8);z-index:3;opacity:.95}
+.fc-om1{left:27%;transform:translateX(-50%) scale(.8);z-index:3;opacity:.95}
+.fc-o2{left:91%;transform:translateX(-50%) scale(.58);z-index:2;opacity:.6;filter:blur(1.5px)}
+.fc-om2{left:9%;transform:translateX(-50%) scale(.58);z-index:2;opacity:.6;filter:blur(1.5px)}
+.fc-arrow{position:absolute;top:46%;z-index:6;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.fc-arrow.l{left:0}.fc-arrow.r{right:0}
+.fc-card{position:absolute;right:0;bottom:4%;z-index:6;display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:12px;min-width:250px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.75);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.1)}
+.fc-card img{width:56px;height:68px;object-fit:cover;border-radius:8px;background:#d9d4c8}
+.fc-card b{display:block;font-size:12px}.fc-card small{display:block;font-size:10px;color:#777;margin:2px 0}.fc-card strong{font-size:12px}
+.fc-card button{grid-column:1/-1;background:#fff;border:1px solid #e5e0d6;border-radius:30px;padding:9px;font-size:9px;letter-spacing:1.6px;cursor:pointer;transition:background .25s}
+.fc-card button:hover{background:#171614;color:#fff}
+.fc-dots{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);display:flex;gap:6px;z-index:6}
+.fc-dots i{width:26px;height:3px;background:rgba(0,0,0,.18);border-radius:2px;cursor:pointer;transition:background .3s,width .3s}
+.fc-dots i.on{background:#171614;width:40px}
+.fc-count{position:absolute;left:0;bottom:-2px;font-size:9px;letter-spacing:2px;color:#666;z-index:6}
+.fc-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.fc-chips button{background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.08);border-radius:30px;padding:10px 20px;font-size:10px;letter-spacing:1.6px;cursor:pointer;transition:background .25s,color .25s}
+.fc-chips button.on,.fc-chips button:hover{background:#171614;color:#fff}
+@media(max-width:760px){.fc-title{max-width:60%}.fc-slot{height:62%;width:clamp(120px,34vw,200px)}.fc-o2,.fc-om2{display:none}.fc-o1{left:82%}.fc-om1{left:18%}.fc-card{position:relative;margin-top:12px;min-width:0;width:100%;bottom:auto}.fc-stage{height:clamp(380px,58vh,480px)}.fc-arrow{top:36%}.fc-count{display:none}}
+/* TIK 7: on the rail */
+.rail{background:#e9e9e7;padding:clamp(40px,6vw,72px) 0 0;overflow:hidden}
+.rail-head{text-align:center;padding:0 4% 8px}
+.rail-head p{font-size:10px;letter-spacing:3px;color:#666;margin:0 0 10px}
+.rail-head h2{font:500 clamp(30px,4.4vw,58px)/1 'Playfair Display',serif;margin:0}.rail-head h2 i{color:#9b796b;font-weight:400}
+.rail-wrap{position:relative;padding:0 4%}
+.rail-bar{height:6px;background:linear-gradient(#4a4a48,#2a2a28);border-radius:3px;margin:26px 3% 0;box-shadow:0 8px 14px rgba(0,0,0,.18)}
+.rail-row{display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,2vw,28px);margin-top:-4px}
+.rail-item{position:relative;display:flex;flex-direction:column;align-items:center;flex:0 0 clamp(96px,16vw,210px);cursor:pointer;filter:blur(3px) saturate(.8);opacity:.7;transform:scale(.88);transform-origin:top center;transition:filter .5s,opacity .5s,transform .5s}
+.rail-item.on{flex-basis:clamp(150px,24vw,320px);filter:none;opacity:1;transform:none;animation:railSwing 4s ease-in-out infinite;transform-origin:top center}
+.rail-item .hanger{margin-top:0}
+.rail-item img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#d6d2c8;box-shadow:0 24px 30px -10px rgba(0,0,0,.35)}
+.rtag{position:absolute;right:-6px;top:34px;background:#fff;border:1px solid #ddd;font-size:9px;padding:5px 8px;letter-spacing:.6px;transform-origin:top;animation:tagSwing 3s ease-in-out infinite;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+@keyframes railSwing{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
+@keyframes tagSwing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.rail-arrow{position:absolute;top:44%;width:40px;height:40px;border-radius:50%;border:1px solid #888;background:rgba(255,255,255,.7);cursor:pointer;font-size:16px;z-index:3}
+.rail-arrow.l{left:2%}.rail-arrow.r{right:2%}
+.rail-cap{text-align:center;padding:26px 4% 34px}
+.rail-cap b{display:block;font:800 clamp(15px,1.8vw,22px)/1 'DM Sans',sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+.rail-cap small{display:block;font-size:11px;color:#666;margin:8px 0 14px}
+.rail-cap button{background:none;border:1px solid #171614;border-radius:30px;padding:9px 20px;font-size:10px;letter-spacing:1.6px;cursor:pointer}
+.rail-cap button:hover{background:#171614;color:#fff}
+.orange-band{background:#ff4b14;color:#111;overflow:hidden;white-space:nowrap;padding:12px 0}
+.orange-band div{display:inline-block;font:800 13px 'DM Sans',sans-serif;letter-spacing:2px;animation:bandRun 40s linear infinite}
+@keyframes bandRun{to{transform:translateX(-50%)}}
+@media(max-width:700px){.rail-item:not(.on){flex-basis:70px}.rail-item.on{flex-basis:46vw}.rail-arrow{display:none}}
+/* TIK 2: design studio */
+.studio{position:relative;background:#06070d;color:#f4f1ea;display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,4vw,60px);padding:clamp(40px,6vw,80px) 5%;overflow:hidden;align-items:center}
+.studio-mist{position:absolute;inset:-20%;background:radial-gradient(circle at 30% 40%,var(--tee),transparent 45%),radial-gradient(circle at 75% 70%,rgba(184,150,74,.5),transparent 40%);opacity:.38;filter:blur(60px);transition:background .8s;animation:mistMove 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes mistMove{to{transform:translate(4%,3%) scale(1.08)}}
+.studio-left,.studio-panel{position:relative;z-index:1}
+.studio-kicker{font-size:10px;letter-spacing:3px;color:#b8a78e;margin:0 0 16px}
+.studio-left h2{font:800 clamp(36px,6vw,84px)/.95 'DM Sans',sans-serif;letter-spacing:-.03em;margin:0 0 24px}
+.studio-left h2 i{font-family:'Playfair Display',serif;font-weight:400;color:#a8d58a}
+.studio-views{display:inline-flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:30px;margin-bottom:10px}
+.studio-views button{background:none;border:0;color:#cfcabf;padding:8px 16px;border-radius:30px;font-size:10px;letter-spacing:1.4px;cursor:pointer}
+.studio-views button.on{background:#f4f1ea;color:#111}
+.tee-stage{position:relative;height:clamp(280px,40vw,420px);display:grid;place-items:center;perspective:900px}
+.tee-svg{width:min(78%,380px);filter:drop-shadow(0 30px 30px rgba(0,0,0,.5));animation:teeFloat 5s ease-in-out infinite;transition:transform .4s}
+.tee-stage.spin .tee-svg{animation:teeSpin 7s linear infinite}
+@keyframes teeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes teeSpin{to{transform:rotateY(360deg)}}
+.tee-ring{position:absolute;bottom:3%;width:min(70%,340px);height:34px;border-radius:50%;border:2px solid rgba(240,213,138,.85);box-shadow:0 0 30px rgba(240,213,138,.6),inset 0 0 20px rgba(240,213,138,.4)}
+.studio-panel{background:rgba(10,11,18,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);padding:26px;border-radius:6px}
+.studio-panel h3{font:700 22px 'DM Sans',sans-serif;margin:0 0 4px}.studio-panel small{font-size:10px;color:#8d877a;letter-spacing:.4px}
+.sp-tabs{display:flex;gap:6px;margin:18px 0 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sp-tabs button{background:none;border:0;color:#8d877a;padding:10px 12px;font-size:11px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sp-tabs button.on{color:#fff;border-color:#f0d58a}
+.sp-body{min-height:100px;margin-bottom:14px}
+.sw-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sw-grid button{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.2);cursor:pointer;transition:transform .2s}
+.sw-grid button:hover{transform:scale(1.1)}.sw-grid button.on{border-color:#f0d58a;box-shadow:0 0 0 3px rgba(240,213,138,.35)}
+.sp-body input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;padding:12px;font-size:13px;outline:0;margin-bottom:10px}
+.font-row,.gfx-row{display:flex;gap:8px;flex-wrap:wrap}
+.font-row button,.gfx-row button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e9e4d8;padding:10px 14px;font-size:12px;cursor:pointer;border-radius:4px}
+.font-row button.on,.gfx-row button.on{background:#f0d58a;color:#111;border-color:#f0d58a}
+.sp-sum,.sp-total{display:flex;justify-content:space-between;font-size:12px;color:#bdb8ad;padding:6px 0}
+.sp-total{border-top:1px solid rgba(255,255,255,.14);margin-top:8px;padding-top:12px;font-size:14px;color:#fff}.sp-total b{font-size:20px;color:#f0d58a}
+.sp-act{display:flex;gap:10px;margin-top:14px}
+.sp-reset{background:none;border:1px solid rgba(255,255,255,.25);color:#cfcabf;padding:0 18px;cursor:pointer;font-size:11px}
+.sp-req{flex:1;background:#f0d58a;color:#111;border:0;padding:15px;font:700 11px 'DM Sans',sans-serif;letter-spacing:1.8px;cursor:pointer;transition:background .25s}.sp-req:hover{background:#fff}
+@media(max-width:860px){.studio{grid-template-columns:1fr}}
+/* TIK 5: atelier steps */
+.atelier{background:#0e0d0b;color:#f4f1ea;padding:clamp(44px,6vw,84px) 0 clamp(44px,6vw,84px) 5%}
+.atelier-head p{font-size:10px;letter-spacing:3px;color:#b8964a;margin:0 0 12px}
+.atelier-head h2{font:500 clamp(32px,5vw,68px)/1 'Playfair Display',serif;margin:0 0 34px}.atelier-head h2 i{color:#f0d58a;font-weight:400}
+.atelier-row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-right:5%}
+.atelier-row::-webkit-scrollbar{display:none}
+.atelier-row article{flex:0 0 clamp(240px,28vw,360px);scroll-snap-align:start}
+.at-img{height:clamp(240px,28vw,360px);overflow:hidden;background:#1d1b17;margin-bottom:16px}
+.at-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(.3) contrast(1.05);transition:transform .8s,filter .5s}
+.atelier-row article:hover .at-img img{transform:scale(1.07);filter:none}
+.atelier-row b{font:500 34px 'Playfair Display',serif;color:#b8964a}
+.atelier-row h3{font:500 22px 'Playfair Display',serif;margin:6px 0 8px}
+.atelier-row p{font-size:12px;line-height:1.7;color:#a9a396;margin:0;max-width:300px}
+/* TIK 6: product hover glow */
+.product .product-image{transition:box-shadow .4s,transform .4s}
+.product:hover .product-image{box-shadow:0 22px 50px rgba(0,0,0,.2),0 0 0 1px rgba(23,22,20,.85);transform:translateY(-4px)}
+/* Video 8: colourful gallery cards + scalloped footer edge + reviews */
+.qs-img{display:block;background:var(--qs,#f7d96a);overflow:hidden;border-radius:6px}
+.qs-img img{mix-blend-mode:multiply}
+.qfoot{position:relative}
+.qfoot::before{content:"";position:absolute;left:0;right:0;top:-1px;height:14px;background:radial-gradient(circle at 12px 0,#fbf6e3 12px,transparent 13px) 0 0/24px 14px repeat-x}
+.reviews{background:#fff;padding:clamp(40px,6vw,70px) 4%;text-align:center}
+.reviews h2{font:800 clamp(28px,4vw,50px)/1 'DM Sans',sans-serif;letter-spacing:-.02em;margin:0 0 26px}
+.reviews-row{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+.reviews-row::-webkit-scrollbar{display:none}
+.reviews-row article{flex:0 0 clamp(220px,24vw,300px);border:2px solid #2b2118;border-radius:22px;padding:22px 18px;background:#fffdf5}
+.reviews-row b{display:block;font-size:15px;margin:10px 0 8px}.reviews-row small{color:#777}
 `;
 
 
 // Horizontal product carousel: mouse drag, touch swipe, arrow buttons, smooth scroll.
-// Opening intro: wordmark reveal + stitch line + curtain lift. Plays once per browser tab session.
-function IntroSplash() {
-  const [phase, setPhase] = useState(() => {
-    try {
-      if (sessionStorage.getItem('qv_intro') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'done';
-    } catch (e) {}
-    return 'play';
-  });
-  const [pct, setPct] = useState(0);
-  useEffect(() => {
-    if (phase === 'done') return;
-    document.body.style.overflow = 'hidden';
-    const t0 = performance.now(); let raf;
-    const tick = n => { const p = Math.min(100, Math.round((n - t0) / 2300 * 100)); setPct(p); if (p < 100) raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick);
-    const t1 = setTimeout(() => setPhase(p => p === 'play' ? 'exit' : p), 2700);
-    return () => { cancelAnimationFrame(raf); clearTimeout(t1); };
-  }, []);
-  useEffect(() => {
-    if (phase !== 'exit') return;
-    const t = setTimeout(() => setPhase('done'), 950);
-    return () => clearTimeout(t);
-  }, [phase]);
-  useEffect(() => {
-    if (phase !== 'done') return;
-    document.body.style.overflow = '';
-    try { sessionStorage.setItem('qv_intro', '1'); } catch (e) {}
-  }, [phase]);
-  useEffect(() => () => { document.body.style.overflow = ''; }, []);
-  if (phase === 'done') return null;
-  const skip = () => setPhase(p => p === 'play' ? 'exit' : p);
-  return <div className={'intro' + (phase === 'exit' ? ' intro-exit' : '')} onClick={skip} role="presentation">
-    <div className="intro-word" aria-label="QORVÉLI">{'QORVÉLI'.split('').map((c, i) => <span key={i}><b style={{ animationDelay: (0.25 + i * 0.09) + 's' }}>{c}</b></span>)}</div>
-    <div className="intro-line"></div>
-    <p className="intro-tag">STYLE WITHOUT LIMITS.</p>
-    <div className="intro-count">{String(pct).padStart(3, '0')}</div>
-    <button className="intro-skip" onClick={e => { e.stopPropagation(); skip(); }}>SKIP ↗</button>
-  </div>;
-}
-
 // Full-width hero banner slider: autoplay, arrows, dots, touch swipe.
 function HeroSlider({ slides, onShop }) {
   const [i, setI] = useState(0);
@@ -377,6 +486,189 @@ function ChatWidget({ notify }) {
   </div>;
 }
 
+// ===== Opening: ink-smoke intro (TIK 1) =====
+function SmokeIntro() {
+  const [phase, setPhase] = useState(() => {
+    try { if (sessionStorage.getItem('qv_intro') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'done'; } catch (e) {}
+    return 'play';
+  });
+  const ref = useRef(null);
+  useEffect(() => {
+    if (phase === 'done') return;
+    document.body.style.overflow = 'hidden';
+    const t = setTimeout(() => setPhase(p => p === 'play' ? 'exit' : p), 9000);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => { if (phase !== 'exit') return; const t = setTimeout(() => setPhase('done'), 1000); return () => clearTimeout(t); }, [phase]);
+  useEffect(() => { if (phase !== 'done') return; document.body.style.overflow = ''; try { sessionStorage.setItem('qv_intro', '1'); } catch (e) {} }, [phase]);
+  useEffect(() => () => { document.body.style.overflow = ''; }, []);
+  if (phase === 'done') return null;
+  const enter = () => setPhase(p => p === 'play' ? 'exit' : p);
+  const move = e => { const el = ref.current; if (!el) return; el.style.setProperty('--mx', (e.clientX / window.innerWidth - 0.5).toFixed(3)); el.style.setProperty('--my', (e.clientY / window.innerHeight - 0.5).toFixed(3)); };
+  return <div ref={ref} className={'smk' + (phase === 'exit' ? ' smk-exit' : '')} onMouseMove={move}>
+    <div className="smk-clouds">{[1,2,3,4,5,6].map(k => <i key={k} className={'cloud c' + k}></i>)}</div>
+    <div className="smk-copy">
+      <p className="smk-eyebrow">✦ QORVÉLI · THE ART OF MENSWEAR</p>
+      <h1><span><b>Where style</b></span><span><b>becomes <em>expression.</em></b></span></h1>
+      <p className="smk-sub">Considered essentials. Modern statements.<br/>Made to move with you.</p>
+      <div className="smk-cta"><button onClick={enter}>STEP INSIDE <span>↗</span></button><button className="ghost" onClick={enter}>Discover the pieces →</button></div>
+    </div>
+    <div className="smk-foot">CLICK TO ENTER</div>
+  </div>;
+}
+
+// ===== Gold reading-progress line (TIK 5) =====
+function ProgressBar() {
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const f = () => { const h = document.documentElement.scrollHeight - window.innerHeight; setW(h > 0 ? Math.min(100, window.scrollY / h * 100) : 0); };
+    f(); window.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f);
+    return () => { window.removeEventListener('scroll', f); window.removeEventListener('resize', f); };
+  }, []);
+  return <div className="gold-progress" style={{ width: w + '%' }}></div>;
+}
+
+// ===== Winter focus carousel (TIK 4) =====
+const FC_THEMES = ['#efe8e0', '#e3e9ef', '#f1e6d6', '#dfe7ee', '#f3dfd2'];
+function FocusCarousel({ items, money, onOpen, onShop }) {
+  const types = ['All pieces', ...Array.from(new Set(items.map(p => p.type)))];
+  const [chip, setChip] = useState('All pieces');
+  const [idx, setIdx] = useState(0);
+  const [hold, setHold] = useState(false);
+  const tx = useRef(null);
+  const list = items.filter(p => chip === 'All pieces' || p.type === chip);
+  const n = list.length;
+  useEffect(() => { if (hold || n < 2) return; const t = setInterval(() => setIdx(i => (i + 1) % n), 4500); return () => clearInterval(t); }, [hold, n]);
+  useEffect(() => { setIdx(0); }, [chip]);
+  if (!n) return null;
+  const cur = list[idx % n];
+  const go = d => setIdx(i => (i + d + n) % n);
+  const span = n >= 5 ? 2 : n >= 3 ? 1 : 0;
+  const slots = [];
+  for (let o = -span; o <= span; o++) slots.push({ o, p: list[((idx + o) % n + n) % n] });
+  return <section className="fc" style={{ background: FC_THEMES[idx % FC_THEMES.length] }} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}
+    onTouchStart={e => { tx.current = e.touches[0].clientX; }} onTouchEnd={e => { if (tx.current == null) return; const dx = e.changedTouches[0].clientX - tx.current; if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1); tx.current = null; }}>
+    <div className="fc-stage">
+      <div className="fc-title"><p>COLLECTION / WINTER</p><h2>WINTER<br/>EDIT.</h2><span>Considered layers for the season.</span><button onClick={() => onShop('Outerwear')}>SHOP THE COLLECTION ↗</button></div>
+      {slots.map(({ o, p }) => <button key={p.id} className={'fc-slot fc-o' + (o < 0 ? 'm' + (-o) : o)} onClick={() => o === 0 ? onOpen(p) : setIdx(i => (i + o + n) % n)} aria-label={p.name}><img src={p.image} alt={p.name} draggable={false} /></button>)}
+      {n > 1 && <><button className="fc-arrow l" onClick={() => go(-1)} aria-label="Previous">‹</button><button className="fc-arrow r" onClick={() => go(1)} aria-label="Next">›</button></>}
+      <div className="fc-card"><img src={cur.image} alt="" /><div><b>{cur.name}</b><small>{cur.type}</small><strong>{money(cur.price)}</strong></div><button onClick={() => onOpen(cur)}>VIEW PRODUCT ↗</button></div>
+      <div className="fc-dots">{list.map((_, k) => <i key={k} className={k === idx % n ? 'on' : ''} onClick={() => setIdx(k)}></i>)}</div>
+      <div className="fc-count">{String(idx % n + 1).padStart(2, '0')} — {String(n).padStart(2, '0')} / DRAG TO EXPLORE</div>
+    </div>
+    <div className="fc-chips">{types.map(t => <button key={t} className={chip === t ? 'on' : ''} onClick={() => setChip(t)}>{t.toUpperCase()}</button>)}</div>
+  </section>;
+}
+
+// ===== On the rail (TIK 7) =====
+function RailSection({ items, money, onOpen }) {
+  const [idx, setIdx] = useState(0);
+  const n = items.length;
+  if (!n) return null;
+  const at = o => items[((idx + o) % n + n) % n];
+  const cur = at(0);
+  const band = 'NEW DROPS ✦ MADE TO MOVE ✦ STYLE WITHOUT LIMITS ✦ QORVÉLI ✦ ';
+  return <section className="rail">
+    <div className="rail-head"><p>ON THE RAIL</p><h2>Pick it off <i>the hook.</i></h2></div>
+    <div className="rail-wrap">
+      <div className="rail-bar"></div>
+      <div className="rail-row">{[-2, -1, 0, 1, 2].map(o => { const p = at(o); return <div key={o} className={'rail-item' + (o === 0 ? ' on' : '')} onClick={() => o === 0 ? onOpen(p) : setIdx(i => (i + o + n) % n)}>
+        <svg className="hanger" width="46" height="30" viewBox="0 0 46 30" fill="none" stroke="#2a2a28" strokeWidth="2"><path d="M23 2c3 0 5 2 5 4s-3 3-5 5L3 26h40L23 11"/></svg>
+        <img src={p.image} alt={p.name} draggable={false} />
+        {o === 0 && <span className="rtag">{money(p.price)}</span>}
+      </div>; })}</div>
+      <button className="rail-arrow l" onClick={() => setIdx(i => (i - 1 + n) % n)} aria-label="Previous">←</button>
+      <button className="rail-arrow r" onClick={() => setIdx(i => (i + 1) % n)} aria-label="Next">→</button>
+    </div>
+    <div className="rail-cap"><b>{cur.name}</b><small>{cur.type} · {money(cur.price)}</small><button onClick={() => onOpen(cur)}>VIEW PIECE ↗</button></div>
+    <div className="orange-band"><div>{band.repeat(8)}</div></div>
+  </section>;
+}
+
+// ===== Design studio (TIK 2) =====
+const STUDIO = { base: 4500, text: 500, graphic: 500 };
+const TEE_PATH = 'M90 20 L120 30 Q150 52 180 30 L210 20 L272 62 L246 102 L216 86 L216 272 L84 272 L84 86 L54 102 L28 62 Z';
+const TEE_COLORS = [['#ffffff','White'],['#e8e2d4','Bone'],['#c9b99d','Sand'],['#171714','Black'],['#2b3a55','Navy'],['#5a6b4b','Olive'],['#8c3a32','Brick'],['#b8a78e','Oat'],['#9cc3d8','Sky'],['#e0a43a','Amber']];
+const TEE_FONTS = [['Serif',"'Playfair Display',serif"],['Sans',"'DM Sans',sans-serif"],['Mono',"monospace"],['Italic',"Georgia,serif"]];
+const GFX = ['None','Star','Bolt','Heart','Sun','Peak'];
+function Glyph({ k, fill }) {
+  if (k === 'Star') return <polygon points="150,92 160,118 188,118 166,134 174,160 150,144 126,160 134,134 112,118 140,118" fill={fill} />;
+  if (k === 'Bolt') return <polygon points="156,88 126,132 148,132 142,164 176,116 152,116" fill={fill} />;
+  if (k === 'Heart') return <path d="M150 160 C110 134 118 98 142 102 C148 103 150 108 150 108 C150 108 152 103 158 102 C182 98 190 134 150 160Z" fill={fill} />;
+  if (k === 'Sun') return <g fill={fill} stroke={fill}><circle cx="150" cy="126" r="16"/>{[0,45,90,135,180,225,270,315].map(a => <line key={a} x1={150 + Math.cos(a * Math.PI / 180) * 24} y1={126 + Math.sin(a * Math.PI / 180) * 24} x2={150 + Math.cos(a * Math.PI / 180) * 34} y2={126 + Math.sin(a * Math.PI / 180) * 34} strokeWidth="4" strokeLinecap="round"/>)}</g>;
+  if (k === 'Peak') return <g fill={fill}><polygon points="110,160 140,100 160,134 172,114 196,160"/></g>;
+  return null;
+}
+function DesignStudio({ money, notify }) {
+  const [color, setColor] = useState(TEE_COLORS[3]);
+  const [text, setText] = useState('QORVÉLI');
+  const [font, setFont] = useState(TEE_FONTS[0]);
+  const [gfx, setGfx] = useState('Star');
+  const [size, setSize] = useState('M');
+  const [view, setView] = useState('Front');
+  const [tab, setTab] = useState('Colour');
+  const hex = color[0].replace('#', '');
+  const lum = (parseInt(hex.slice(0, 2), 16) * 299 + parseInt(hex.slice(2, 4), 16) * 587 + parseInt(hex.slice(4, 6), 16) * 114) / 1000;
+  const ink = lum > 140 ? '#171714' : '#f4f1ea';
+  const total = STUDIO.base + (text.trim() ? STUDIO.text : 0) + (gfx !== 'None' ? STUDIO.graphic : 0);
+  const fs = Math.max(14, Math.min(34, 250 / Math.max(6, text.length)));
+  const request = () => {
+    const msg = 'Custom tee request — colour: ' + color[1] + ', size: ' + size + ', text: ' + (text.trim() || 'none') + ' (' + font[0] + '), graphic: ' + gfx + '. Estimated ' + money(total) + '.';
+    if (CONTACT.whatsapp) window.open('https://wa.me/' + CONTACT.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    else notify('Custom orders open soon. Your design: ' + color[1] + ' tee, size ' + size + ', ' + money(total) + '.');
+  };
+  return <section className="studio" style={{ '--tee': color[0] }}>
+    <div className="studio-mist"></div>
+    <div className="studio-left">
+      <p className="studio-kicker">✦ LIVE DESIGN STUDIO</p>
+      <h2>Your piece,<br/><i>made yours.</i></h2>
+      <div className="studio-views">{['Front', 'Back', '360°'].map(v => <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v}</button>)}</div>
+      <div className={'tee-stage' + (view === '360°' ? ' spin' : '')}>
+        <svg className="tee-svg" viewBox="0 0 300 290" role="img" aria-label="T-shirt preview">
+          <defs><linearGradient id="teeShade" x1="0" x2="1"><stop offset="0" stopColor="#000" stopOpacity=".2"/><stop offset=".5" stopColor="#fff" stopOpacity=".1"/><stop offset="1" stopColor="#000" stopOpacity=".24"/></linearGradient></defs>
+          <path d={TEE_PATH} fill={color[0]} /><path d={TEE_PATH} fill="url(#teeShade)" />
+          <path d="M120 30 Q150 58 180 30" fill="none" stroke={ink} strokeOpacity=".25" strokeWidth="4" />
+          {view === 'Back' ? <text x="150" y="62" textAnchor="middle" fontSize="9" letterSpacing="3" fill={ink} opacity=".7">QORVÉLI</text> : <g>
+            <Glyph k={gfx} fill={ink} />
+            {text.trim() && <text x="150" y="198" textAnchor="middle" fontSize={fs} fill={ink} style={{ fontFamily: font[1], fontWeight: 600 }}>{text}</text>}
+          </g>}
+        </svg>
+        <div className="tee-ring"></div>
+      </div>
+    </div>
+    <div className="studio-panel">
+      <h3>Classic Tee</h3><small>Heavyweight cotton · regular fit (sample piece)</small>
+      <div className="sp-tabs">{['Colour', 'Text', 'Graphic', 'Size'].map(t => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
+      <div className="sp-body">
+        {tab === 'Colour' && <div className="sw-grid">{TEE_COLORS.map(c => <button key={c[0]} className={color[0] === c[0] ? 'on' : ''} style={{ background: c[0] }} title={c[1]} onClick={() => setColor(c)} aria-label={c[1]}></button>)}</div>}
+        {tab === 'Text' && <><input value={text} maxLength={18} onChange={e => setText(e.target.value)} placeholder="Your text" /><div className="font-row">{TEE_FONTS.map(f => <button key={f[0]} className={font[0] === f[0] ? 'on' : ''} style={{ fontFamily: f[1] }} onClick={() => setFont(f)}>{f[0]}</button>)}</div></>}
+        {tab === 'Graphic' && <div className="gfx-row">{GFX.map(g => <button key={g} className={gfx === g ? 'on' : ''} onClick={() => setGfx(g)}>{g}</button>)}</div>}
+        {tab === 'Size' && <div className="gfx-row">{['XS', 'S', 'M', 'L', 'XL'].map(s => <button key={s} className={size === s ? 'on' : ''} onClick={() => setSize(s)}>{s}</button>)}</div>}
+      </div>
+      <div className="sp-sum"><span>Base tee</span><b>{money(STUDIO.base)}</b></div>
+      <div className="sp-sum"><span>Custom text</span><b>{text.trim() ? money(STUDIO.text) : '—'}</b></div>
+      <div className="sp-sum"><span>Graphic</span><b>{gfx !== 'None' ? money(STUDIO.graphic) : '—'}</b></div>
+      <div className="sp-total"><span>Estimated total</span><b>{money(total)}</b></div>
+      <div className="sp-act"><button className="sp-reset" onClick={() => { setColor(TEE_COLORS[3]); setText('QORVÉLI'); setGfx('Star'); setSize('M'); setFont(TEE_FONTS[0]); }}>Reset</button><button className="sp-req" onClick={request}>REQUEST THIS DESIGN ↗</button></div>
+    </div>
+  </section>;
+}
+
+// ===== Atelier steps (TIK 5) =====
+function AtelierSteps({ items }) {
+  const steps = [['01', 'Concept', 'Every piece starts as a considered sketch and a clear point of view.'], ['02', 'Pattern & cut', 'Clean lines, measured and cut with intention for a modern fit.'], ['03', 'Stitch', 'Details are finished with care so each piece lasts beyond the season.'], ['04', 'Finish', 'Checked, pressed and ready to move with you.']];
+  return <section className="atelier">
+    <div className="atelier-head"><p>THE ATELIER</p><h2>Four steps to <i>forever.</i></h2></div>
+    <div className="atelier-row">{steps.map((s, k) => <article key={s[0]}><div className="at-img">{items[k % Math.max(1, items.length)] && <img src={items[k % items.length].image} alt="" loading="lazy" />}</div><b>{s[0]}</b><h3>{s[1]}</h3><p>{s[2]}</p></article>)}</div>
+  </section>;
+}
+
+
+function ReviewsStrip({ items }) {
+  if (!items.length) return null;
+  return <section className="reviews"><h2>WHAT SHOPPERS SAY!</h2><div className="reviews-row">{items.map((r, k) => <article key={k}><span>★★★★★</span><b>{r.text}</b><small>{r.name}</small></article>)}</div></section>;
+}
+
 export default function App() {
   const [catalogue,setCatalogue] = useState(products);
   useEffect(() => { let live=true; if(!import.meta.env.VITE_SUPABASE_URL) return; (async()=>{ const {data,error}=await supabase.from('products').select('*,categories(name,slug),product_images(storage_path,image_url,sort_order),product_variants(size,color,stock)').eq('status','active').order('created_at',{ascending:false}); if(!live||error||!data?.length)return; const mapped=data.filter(p=>p.gender==='Men').map(p=>({...p,id:p.id,category:'Men',type:p.categories?.name || (/jacket|coat|blazer/i.test(p.name)?'Outerwear':/trouser|pant/i.test(p.name)?'Trousers':/shirt|overshirt/i.test(p.name)?'Shirts':/knit/i.test(p.name)?'Knitwear':'Clothing'),tag:p.featured?'FEATURED':'',tone:'cream',image:p.product_images?.[0]?.image_url || (p.product_images?.[0]?.storage_path ? supabase.storage.from('qorveli-products').getPublicUrl(p.product_images[0].storage_path).data.publicUrl : 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85')})); if(mapped.length)setCatalogue(mapped); })(); return ()=>{live=false}; },[]);
@@ -448,7 +740,8 @@ export default function App() {
 
   return <div className="site">
     <style>{seasonCss}</style>
-    <IntroSplash/>
+    <ProgressBar/>
+    <SmokeIntro/>
     <TopBar/>
     <header className="qhead">
       <div className="qh-main">
@@ -475,7 +768,11 @@ export default function App() {
     <>
       <HeroSlider slides={heroSlides} onShop={shopType}/>
       <section className="intro-strip"><span>DESIGNED WITH INTENTION</span><b>✳</b><span>MADE FOR EVERY DAY</span><b>✳</b><span>DEFINED BY YOU</span></section><div className="brand-marquee">NEW SEASON&nbsp; ✳ &nbsp;NEW PERSPECTIVE&nbsp; ✳ &nbsp;STYLE WITHOUT LIMITS&nbsp; ✳ &nbsp;NEW SEASON&nbsp; ✳</div><section className="shopcat"><h2>Shop by <i>category.</i></h2><p>FIND YOUR PIECE</p><div className="shopcat-row">{categories.filter(c=>c!=='All pieces').map((c,k)=><button key={c} onClick={()=>shopType(c)}><span className="circle"><img src={(menStock.find(p=>p.type===c)||menStock[k%Math.max(1,menStock.length)]||{}).image} alt={c} loading="lazy"/></span>{c.toUpperCase()}</button>)}</div></section>
-      <section className="seasonal section seasonal-editorial"><div className="seasonal-intro"><p className="eyebrow">QORVÉLI / THE YEAR IN STYLE</p><h2>Seasons of<br/><i>expression.</i></h2><p>Four considered edits. One point of view.</p></div>{seasonalGroups.map((season,index)=>{const items=menStock.filter(p=>season.types.includes(p.type));return <section className="season-row" key={season.name}><div className="season-row-heading"><div><p className="eyebrow">0{index+1} / QORVÉLI SEASONAL EDIT</p><h3>{season.title} <i>{season.accent}</i></h3><span>{season.note}</span></div><span className="season-count">{String(items.length).padStart(2,'0')} PIECES</span></div><SeasonCarousel items={items} money={money} banner={{image:imgFor(season.types[0],index),label:season.note,type:season.types[0]}} onShop={shopType} onQuick={setQuick} onAdd={quickAdd} onOpen={openProduct}/></section>})}</section><section className="collection section" id="collection">
+      <FocusCarousel items={menStock} money={money} onOpen={openProduct} onShop={shopType}/>
+      <section className="seasonal section seasonal-editorial"><div className="seasonal-intro"><p className="eyebrow">QORVÉLI / THE YEAR IN STYLE</p><h2>Seasons of<br/><i>expression.</i></h2><p>Four considered edits. One point of view.</p></div>{seasonalGroups.map((season,index)=>{const items=menStock.filter(p=>season.types.includes(p.type));return <section className="season-row" key={season.name}><div className="season-row-heading"><div><p className="eyebrow">0{index+1} / QORVÉLI SEASONAL EDIT</p><h3>{season.title} <i>{season.accent}</i></h3><span>{season.note}</span></div><span className="season-count">{String(items.length).padStart(2,'0')} PIECES</span></div><SeasonCarousel items={items} money={money} banner={{image:imgFor(season.types[0],index),label:season.note,type:season.types[0]}} onShop={shopType} onQuick={setQuick} onAdd={quickAdd} onOpen={openProduct}/></section>})}</section><RailSection items={menStock} money={money} onOpen={openProduct}/>
+      <DesignStudio money={money} notify={setNotice}/>
+      <AtelierSteps items={menStock}/>
+      <section className="collection section" id="collection">
         <div className="section-heading"><div><p className="eyebrow">THE QORVÉLI EDIT</p><h2>Find your <i>form.</i></h2></div><p className="section-note">A considered edit of modern essentials<br/>and pieces worth keeping.</p></div>
         <div className="toolbar">
           <div className="gender-tabs">{['Men'].map(x=><button className="active" onClick={()=>{setGender('Men');setCategory('All pieces')}} key={x}>MEN</button>)}</div>
@@ -490,7 +787,8 @@ export default function App() {
       <section className="values"><div><span>01 /</span><h3>Thoughtful<br/>design</h3><p>Clean lines. Considered details. Nothing without purpose.</p></div><div><span>02 /</span><h3>Everyday<br/>confidence</h3><p>Pieces that work with your life, not against it.</p></div><div><span>03 /</span><h3>Beyond<br/>the moment</h3><p>A modern wardrobe built around lasting style.</p></div></section>
       <section className="newsletter"><p className="eyebrow">A NOTE FROM QORVÉLI</p><h2>Stay in the <i>know.</i></h2><p>New collections, considered stories and first access.</p><form onSubmit={e=>{e.preventDefault();setNotice('Thank you. Newsletter signup will activate with the store backend.')}}><input type="email" placeholder="Your email address" required/><button>SUBSCRIBE ↗</button></form></section>
     </>}
-    <section className="qstyled"><h2>STYLE GALLERY</h2><p>#Qorveli</p><div className="qstyled-row">{menStock.map(p=><button key={p.id} onClick={()=>openProduct(p)}><img src={p.image} alt={p.name} loading="lazy"/><b>{p.name}</b><small>{money(p.price)}</small></button>)}</div></section>
+    <ReviewsStrip items={REVIEWS}/>
+    <section className="qstyled"><h2>STYLE GALLERY</h2><p>#Qorveli</p><div className="qstyled-row">{menStock.map((p,k)=><button key={p.id} onClick={()=>openProduct(p)}><span className="qs-img" style={{'--qs':['#f7d96a','#c9d68a','#f2b6c1','#e0b98a'][k%4]}}><img src={p.image} alt={p.name} loading="lazy"/></span><b>{p.name}</b><small>{money(p.price)}</small></button>)}</div></section>
     <footer className="qfoot" id="footer">
       <div className="qfoot-grid">
         <div><h4>CONTACT US</h4>{(CONTACT.address||CONTACT.email||CONTACT.phone||CONTACT.whatsapp)?<>{CONTACT.address&&<p>{CONTACT.address}</p>}{CONTACT.email&&<a href={'mailto:'+CONTACT.email}>{CONTACT.email}</a>}{CONTACT.phone&&<a href={'tel:'+CONTACT.phone}>{CONTACT.phone}</a>}{CONTACT.whatsapp&&<a href={'https://wa.me/'+CONTACT.whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer">WhatsApp {CONTACT.whatsapp}</a>}</>:<p>Contact details coming soon.</p>}</div>
