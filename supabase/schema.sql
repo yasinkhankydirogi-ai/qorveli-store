@@ -16,20 +16,30 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
   select exists (
-    select 1 from public.profiles
-    where id = auth.uid() and role = 'super_admin'
+    select 1
+    from public.profiles as p
+    join auth.users as u on u.id = p.id
+    where p.id = (select auth.uid())
+      and p.role = 'super_admin'
+      and lower(u.email) in (
+        'yasinkhankydirogi@gmail.com',
+        'talhabadshah04@gmail.com'
+      )
   );
-$$;
+$;
+
+revoke execute on function public.is_store_admin() from public, anon;
+grant execute on function public.is_store_admin() to authenticated;
 
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 begin
   insert into public.profiles (id, email, full_name, role)
   values (
@@ -37,7 +47,7 @@ begin
     lower(new.email),
     coalesce(new.raw_user_meta_data->>'full_name', ''),
     case
-      when lower(new.email) in (
+      when lower(coalesce(new.email, '')) in (
         'yasinkhankydirogi@gmail.com',
         'talhabadshah04@gmail.com'
       ) then 'super_admin'
@@ -47,7 +57,7 @@ begin
   on conflict (id) do update set email = excluded.email;
   return new;
 end;
-$$;
+$;
 
 drop trigger if exists on_auth_user_created_qorveli on auth.users;
 create trigger on_auth_user_created_qorveli
