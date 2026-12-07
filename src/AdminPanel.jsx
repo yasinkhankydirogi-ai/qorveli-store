@@ -26,6 +26,7 @@ export default function AdminPanel({ onStorefront }) {
       setMessage('Is account ko admin access nahi mila. Sirf approved Super Admin accounts allowed hain.');
       return;
     }
+    setProfile(data);
     loadData();
   }
   async function loadData(){
