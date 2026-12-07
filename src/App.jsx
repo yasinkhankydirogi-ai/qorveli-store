@@ -1020,7 +1020,7 @@ export default function App() {
       p_payment_method:checkout.payment
     });
     setCheckoutBusy(false);
-    if(error){setCheckoutMessage(error.message||'Order could not be placed. Please try again.');return;}
+    if(error){setCheckoutMessage(error.message||'Order could not be placed. Please try again.');return;} if(!order?.order_number){setCheckoutMessage('Order response incomplete. Please contact the store before retrying.');return;}
     const order = Array.isArray(data)?data[0]:data;
     setCheckoutMessage('Order placed successfully! Your order number is #'+order.order_number+'.');
     setCart([]); setCheckoutOpen(false); setNotice('Your QORVÉLI order #'+order.order_number+' has been received.');
