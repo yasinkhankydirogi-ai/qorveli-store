@@ -4,6 +4,7 @@ import './admin.css';
 
 const money = n => 'Rs. ' + Number(n || 0).toLocaleString('en-PK');
 const slugify = s => s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+const SUPER_ADMIN_EMAILS = ['yasinkhankydirogi@gmail.com', 'talhabadshah04@gmail.com'];
 
 export default function AdminPanel({ onStorefront }) {
   const [session,setSession]=useState(null), [profile,setProfile]=useState(null);
@@ -17,9 +18,14 @@ export default function AdminPanel({ onStorefront }) {
   useEffect(()=>{if(session) loadProfile();},[session]);
   async function loadProfile(){
     const {data,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).single();
-    if(error){setMessage(error.message);return;}
-    setProfile(data);
-    if(data.role!=='super_admin'){await supabase.auth.signOut();setMessage('Is account ko admin access nahi mila. Sirf approved Super Admin accounts allowed hain.');return;}
+    if(error){setProfile(null);setMessage('Admin profile verify nahi ho saka. Dobara sign in karein.');await supabase.auth.signOut();return;}
+    const signedInEmail = (session.user.email || '').trim().toLowerCase();
+    if(data.role!=='super_admin' || !SUPER_ADMIN_EMAILS.includes(signedInEmail) || (data.email || '').trim().toLowerCase() !== signedInEmail){
+      setProfile(null);
+      await supabase.auth.signOut();
+      setMessage('Is account ko admin access nahi mila. Sirf approved Super Admin accounts allowed hain.');
+      return;
+    }
     loadData();
   }
   async function loadData(){
@@ -34,8 +40,14 @@ export default function AdminPanel({ onStorefront }) {
   }
   async function authenticate(e){
     e.preventDefault();setBusy(true);setMessage('');
+    const normalizedEmail = email.trim().toLowerCase();
+    if(mode==='signup' && !SUPER_ADMIN_EMAILS.includes(normalizedEmail)){
+      setBusy(false);
+      setMessage('Admin account sirf approved Super Admin email addresses se ban sakta hai.');
+      return;
+    }
     const result=mode==='login'
-      ? await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password})
+      ? await supabase.auth.signInWithPassword({email:normalizedEmail,password})
       : await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{full_name:fullName}}});
     setBusy(false);
     if(result.error)setMessage(result.error.message);
