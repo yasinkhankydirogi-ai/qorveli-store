@@ -985,7 +985,7 @@ export default function App() {
   const [checkoutBusy,setCheckoutBusy] = useState(false);
   const [checkoutMessage,setCheckoutMessage] = useState('');
   const [checkout,setCheckout] = useState({name:'',email:'',phone:'',address:'',city:'',country:'Pakistan',postalCode:'',payment:'Cash on delivery'});
-  const [page,setPage] = useState('shop');
+  const [page,setPage] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/admin' ? 'admin' : 'shop');
   const [selectedProduct,setSelectedProduct] = useState(null);
   const [selectedSize,setSelectedSize] = useState('M');
   const [selectedColor,setSelectedColor] = useState('Black');
