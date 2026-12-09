@@ -394,6 +394,24 @@ const seasonCss = `
 .reviews-row::-webkit-scrollbar{display:none}
 .reviews-row article{flex:0 0 clamp(220px,24vw,300px);border:2px solid #2b2118;border-radius:22px;padding:22px 18px;background:#fffdf5}
 .reviews-row b{display:block;font-size:15px;margin:10px 0 8px}.reviews-row small{color:#777}
+/* QORVÉLI / Men's garment rail polish */
+.rail{background:linear-gradient(180deg,#eeece6 0%,#e3e0d8 100%)}
+.rail-head p{color:#766f62;font-weight:600}
+.rail-bar{height:7px;background:linear-gradient(180deg,#77746d,#292824 55%,#11110f);border:1px solid rgba(255,255,255,.25);box-shadow:0 9px 16px rgba(0,0,0,.22)}
+.rail-row{gap:clamp(10px,2.2vw,34px)}
+.rail-item{filter:blur(2px) saturate(.72);opacity:.52}
+.rail-item.on{filter:none;opacity:1;animation:railSwing 4.5s ease-in-out infinite}
+.rail-item .hanger{width:54px;height:36px;overflow:visible;filter:drop-shadow(0 2px 1px rgba(0,0,0,.18))}
+.rail-item img{border:1px solid rgba(35,33,29,.12);box-shadow:0 22px 32px -12px rgba(0,0,0,.32)}
+.rtag{font-size:11px;font-weight:700;color:#24221e;border-color:#c8c1b4;padding:7px 10px}
+.rail-cap{padding-top:30px}
+.rail-cap b{letter-spacing:1.8px}
+.rail-cap small{font-size:12px;color:#555148}
+.rail-cap button{font-weight:700;transition:background .25s,color .25s,transform .25s}
+.rail-cap button:hover{transform:translateY(-2px)}
+@media(max-width:700px){.rail-row{justify-content:flex-start;padding:0 8%;}.rail-item.on{flex-basis:48vw}.rail-item:not(.on){flex-basis:17vw}.rail-item .hanger{width:42px;height:30px}}
+@media(prefers-reduced-motion:reduce){.rail-item.on,.rtag,.orange-band div{animation:none}}
+
 `;
 
 
@@ -1019,9 +1037,10 @@ export default function App() {
       p_items:items,
       p_payment_method:checkout.payment
     });
-    setCheckoutBusy(false);
-    if(error){setCheckoutMessage(error.message||'Order could not be placed. Please try again.');return;} if(!order?.order_number){setCheckoutMessage('Order response incomplete. Please contact the store before retrying.');return;}
+    if(error){setCheckoutBusy(false);setCheckoutMessage(error.message||'Order could not be placed. Please try again.');return;}
     const order = Array.isArray(data)?data[0]:data;
+    setCheckoutBusy(false);
+    if(!order?.order_number){setCheckoutMessage('Order response incomplete. Please contact the store before retrying.');return;}
     setCheckoutMessage('Order placed successfully! Your order number is #'+order.order_number+'.');
     setCart([]); setCheckoutOpen(false); setNotice('Your QORVÉLI order #'+order.order_number+' has been received.');
   }
